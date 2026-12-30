@@ -358,6 +358,35 @@
               <button type="button" class="btn btn-success rounded-pill px-3 fw-semibold" onclick="bukaModalPengingat()"><i class="bi bi-send me-1"></i>Buat Pengingat</button>
             </div>
           </div>
+
+          <div id="panelEmailTerjadwal" class="card border border-success rounded-3 p-3 mb-3 no-print" style="display:none;">
+            <div class="fw-bold mb-1"><i class="bi bi-envelope-check text-success me-1"></i>Pengingat Email Terjadwal Otomatis (Gratis)</div>
+            <p class="small text-muted mb-2">Atur tanggal &amp; jamnya di sini, email pengingat terkirim <strong>sendiri</strong> pada waktunya ke semua akun aktif bidang terpilih (pemeriksaan tiap 15 menit), tanpa perlu membuka aplikasi. Penerima diambil dari <strong>email akun terdaftar</strong>; akun Pending dilewati. Gratis memakai kuota email harian Google — bila kuota habis, jadwal ditandai Gagal dan bisa dikirim ulang besok.</p>
+            <div id="peringatanPemicu" class="alert alert-warning small py-2" style="display:none;">
+              <strong>Pemicu belum terpasang</strong> — jadwal hanya tersimpan dan belum terkirim otomatis. Pemilik project perlu menjalankan fungsi <code>pasangPemicuPengingat</code> <strong>sekali</strong> di editor Apps Script (pilih fungsinya, klik Jalankan, setujui izin), lalu muat ulang daftar ini.
+            </div>
+            <div class="row g-2 align-items-end mb-2">
+              <div class="col-md-3 col-sm-6"><label class="form-label small fw-semibold text-secondary mb-1">Bidang</label>
+                <select id="jadwalEmailBidang" class="form-select form-select-sm bg-light border-0" onchange="isiPilihanKegiatanJadwalEmail()"></select></div>
+              <div class="col-md-3 col-sm-6"><label class="form-label small fw-semibold text-secondary mb-1">Kegiatan (opsional)</label>
+                <select id="jadwalEmailProker" class="form-select form-select-sm bg-light border-0"><option value="">Semua kegiatan belum terlaksana bidang ini</option></select></div>
+              <div class="col-md-3 col-sm-6"><label class="form-label small fw-semibold text-secondary mb-1">Tanggal &amp; Jam Kirim</label>
+                <input type="datetime-local" id="jadwalEmailWaktu" class="form-control form-control-sm bg-light border-0"></div>
+              <div class="col-md-3 col-sm-6 d-flex gap-2">
+                <button type="button" id="btnBuatJadwalEmail" class="btn btn-sm btn-success rounded-pill fw-semibold flex-fill" onclick="buatJadwalEmail()"><i class="bi bi-calendar-plus me-1"></i>Jadwalkan Email</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="muatJadwalEmail()" title="Muat ulang daftar jadwal"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+              <div class="col-12"><label class="form-label small fw-semibold text-secondary mb-1">Catatan Tambahan (opsional, maks. 500 karakter)</label>
+                <textarea id="jadwalEmailCatatan" class="form-control form-control-sm bg-light border-0" rows="2" maxlength="500" placeholder="Contoh: Mohon membawa berkas LPJ terakhir."></textarea></div>
+            </div>
+            <div id="jadwalEmailInfo" class="small text-muted mb-2">Memuat daftar jadwal...</div>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle mb-0" style="font-size:0.85rem;">
+                <thead class="table-light"><tr><th>Waktu Kirim</th><th>Bidang / Kegiatan</th><th>Status</th><th>Penerima</th><th>Keterangan</th><th class="text-center">Aksi</th></tr></thead>
+                <tbody id="jadwalEmailTableBody"><tr><td colspan="6" class="text-center text-muted py-3">Belum ada jadwal pengingat email.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
           <div class="table-responsive">
             <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.85rem;">
               <thead class="table-light text-secondary">
@@ -1045,7 +1074,11 @@
       'resetPasswordDenganKode',
       'getPengingatBidang',
       'getStatusGatewaySms',
-      'kirimPengingatSms'
+      'kirimPengingatSms',
+      'getJadwalPengingatEmail',
+      'buatJadwalPengingatEmail',
+      'batalkanJadwalPengingatEmail',
+      'kirimJadwalPengingatEmailSekarang'
       ];
       function buatRunner(sukses, gagal) {
         var runner = {
@@ -1478,6 +1511,130 @@
       }).kirimPengingatSms(authToken, payloadPengingat());
     }
 
+    // --- PENGINGAT EMAIL TERJADWAL OTOMATIS (ADMIN) ---
+    function siapkanFormJadwalEmail() {
+      const select = document.getElementById('jadwalEmailBidang');
+      if (select && select.options.length <= 1) {
+        select.innerHTML = '<option value="Semua">Semua Bidang</option>' +
+          listBidangOrg.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      }
+      const waktu = document.getElementById('jadwalEmailWaktu');
+      if (waktu && !waktu.value) {
+        const besok = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        besok.setHours(7, 0, 0, 0);
+        const pad = n => String(n).padStart(2, '0');
+        waktu.value = besok.getFullYear() + '-' + pad(besok.getMonth() + 1) + '-' +
+          pad(besok.getDate()) + 'T' + pad(besok.getHours()) + ':' + pad(besok.getMinutes());
+      }
+      isiPilihanKegiatanJadwalEmail();
+    }
+
+    function isiPilihanKegiatanJadwalEmail() {
+      const bidangEl = document.getElementById('jadwalEmailBidang');
+      const select = document.getElementById('jadwalEmailProker');
+      if (!bidangEl || !select) return;
+      const bidang = bidangEl.value || 'Semua';
+      const sumber = (rawCalendarProkers && rawCalendarProkers.length ? rawCalendarProkers : allProkers) || [];
+      const daftar = sumber.filter(item => bidang === 'Semua' || (item.bidang || '').toLowerCase() === bidang.toLowerCase());
+      const terpilih = select.value;
+      select.innerHTML = '<option value="">Semua kegiatan belum terlaksana bidang ini</option>' +
+        daftar.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.namaKegiatan)} (${escapeHtml(item.bidang)})</option>`).join('');
+      if (terpilih) select.value = terpilih;
+    }
+
+    function renderJadwalEmail(res) {
+      const peringatan = document.getElementById('peringatanPemicu');
+      if (peringatan) peringatan.style.display = res && res.pemicuTerpasang ? 'none' : 'block';
+      const info = document.getElementById('jadwalEmailInfo');
+      if (info) {
+        info.textContent = (res && res.pemicuTerpasang
+          ? 'Pemicu otomatis terpasang (pemeriksaan tiap 15 menit). '
+          : 'Pemicu otomatis belum terpasang. ') +
+          (res && res.sisaKuotaEmail !== null && res.sisaKuotaEmail !== undefined
+            ? 'Sisa kuota email Google hari ini: ' + res.sisaKuotaEmail + '.'
+            : '');
+      }
+      const tbody = document.getElementById('jadwalEmailTableBody');
+      const jadwal = (res && res.jadwal) || [];
+      if (!jadwal.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Belum ada jadwal pengingat email.</td></tr>';
+        return;
+      }
+      const badge = {
+        'Menunggu': 'bg-warning text-dark',
+        'Terkirim': 'bg-success',
+        'Gagal': 'bg-danger',
+        'Dibatalkan': 'bg-secondary'
+      };
+      tbody.innerHTML = jadwal.map(j => `
+        <tr>
+          <td class="fw-semibold">${escapeHtml(j.waktuKirim)}</td>
+          <td><span class="badge bg-light text-dark border">${escapeHtml(j.bidang)}</span>${j.namaKegiatan ? '<div class="small mt-1">' + escapeHtml(j.namaKegiatan) + '</div>' : ''}</td>
+          <td><span class="badge ${badge[j.status] || 'bg-secondary'}">${escapeHtml(j.status)}</span></td>
+          <td>${escapeHtml(j.jumlahPenerima || 0)}</td>
+          <td class="small text-muted">${escapeHtml(j.keterangan || '-')}</td>
+          <td class="text-center">
+            ${j.status === 'Menunggu' || j.status === 'Gagal'
+              ? `<button type="button" class="btn btn-sm btn-outline-success rounded-pill px-2 py-1 mb-1" onclick="kirimJadwalEmailSekarang('${escapeHtml(j.id)}')">Kirim Sekarang</button>` : ''}
+            ${j.status === 'Menunggu'
+              ? `<button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 mb-1" onclick="batalkanJadwalEmail('${escapeHtml(j.id)}')">Batalkan</button>` : ''}
+          </td>
+        </tr>`).join('');
+    }
+
+    function muatJadwalEmail() {
+      if (!currentUser || currentUser.role !== 'Admin') return;
+      siapkanFormJadwalEmail();
+      google.script.run.withSuccessHandler(function(res) {
+        renderJadwalEmail(res);
+      }).withFailureHandler(function(err) {
+        const info = document.getElementById('jadwalEmailInfo');
+        if (info) info.textContent = err.message;
+      }).getJadwalPengingatEmail(authToken);
+    }
+
+    function buatJadwalEmail() {
+      const waktu = document.getElementById('jadwalEmailWaktu').value;
+      if (!waktu) { alert('Pilih tanggal dan jam kirim terlebih dahulu.'); return; }
+      const payload = {
+        bidang: document.getElementById('jadwalEmailBidang').value,
+        prokerId: document.getElementById('jadwalEmailProker').value,
+        waktuKirim: waktu,
+        pesanTambahan: document.getElementById('jadwalEmailCatatan').value
+      };
+      const btn = document.getElementById('btnBuatJadwalEmail');
+      btn.disabled = true;
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        alert(res.message);
+        document.getElementById('jadwalEmailCatatan').value = '';
+        muatJadwalEmail();
+      }).withFailureHandler(function(err) {
+        btn.disabled = false;
+        handleBackendError(err);
+      }).buatJadwalPengingatEmail(authToken, payload);
+    }
+
+    function batalkanJadwalEmail(id) {
+      if (!confirm('Batalkan jadwal pengingat email ini? Jadwal yang dibatalkan tidak akan terkirim.')) return;
+      google.script.run.withSuccessHandler(function(res) {
+        alert(res.message);
+        muatJadwalEmail();
+      }).withFailureHandler(function(err) {
+        handleBackendError(err);
+      }).batalkanJadwalPengingatEmail(authToken, id);
+    }
+
+    function kirimJadwalEmailSekarang(id) {
+      if (!confirm('Kirim pengingat email ini sekarang juga ke semua akun aktif bidangnya?')) return;
+      google.script.run.withSuccessHandler(function(res) {
+        alert(res.message);
+        muatJadwalEmail();
+      }).withFailureHandler(function(err) {
+        handleBackendError(err);
+      }).kirimJadwalPengingatEmailSekarang(authToken, id);
+    }
+
     function handleRegister(e) {
       e.preventDefault();
       const email = document.getElementById('regEmail').value;
@@ -1600,6 +1757,8 @@
         if(wrapperBidang) wrapperBidang.style.display = 'block';
         const panelPengingat = document.getElementById('panelPengingatAdmin');
         if(panelPengingat) panelPengingat.style.display = 'block';
+        const panelEmail = document.getElementById('panelEmailTerjadwal');
+        if(panelEmail) panelEmail.style.display = 'block';
       } else {
         document.getElementById('navUsers').style.display = 'none';
         const btnEdit = document.getElementById('btnAdminEditStruktur');
@@ -1609,6 +1768,8 @@
         if(wrapperBidang) wrapperBidang.style.display = 'none';
         const panelPengingat = document.getElementById('panelPengingatAdmin');
         if(panelPengingat) panelPengingat.style.display = 'none';
+        const panelEmail = document.getElementById('panelEmailTerjadwal');
+        if(panelEmail) panelEmail.style.display = 'none';
       }
 
       // Inisialisasi opsi filter bidang di kalender
@@ -1654,6 +1815,7 @@
         document.getElementById('navChart').classList.add('active');
         document.getElementById('viewChart').style.display = 'block';
         renderEvalChart();
+        muatJadwalEmail();
       } else if (tabName === 'struktur') {
         document.getElementById('navStruktur').classList.add('active');
         document.getElementById('viewStruktur').style.display = 'block';

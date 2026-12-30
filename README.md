@@ -65,8 +65,9 @@ ta'aruf bahagia:
   URL `/exec` tetap sama selama deployment-nya sama.
 - Setiap mengubah `index.html`, commit ke GitHub; Pages memperbarui
   otomatis (±1 menit). Muat ulang dengan Ctrl+Shift+R bila tampilan lama.
-- API hanya menerima 17 fungsi yang benar-benar dipanggil frontend
-  (login, registrasi, data proker, struktur, akun, data diri, LPJ).
+- API hanya menerima 26 fungsi yang benar-benar dipanggil frontend
+  (login, registrasi, data proker, struktur, akun, data diri, LPJ,
+  lupa kata sandi, pengingat per bidang, jadwal pengingat email).
   Fungsi internal tidak bisa dipanggil dari luar.
 - Pengguna lama harus login ulang sekali setelah backend baru terpasang.
 
@@ -80,3 +81,37 @@ ta'aruf bahagia:
   - `SMS_GATEWAY_TOKEN` — token gateway (dikirim sebagai header `Authorization: Bearer ...`, tidak pernah tampil di frontend)
   - `SMS_GATEWAY_SENDER` — opsional, nama pengirim
   Bila belum diisi, tombol SMS nonaktif dan tidak ada SMS yang dikirim.
+
+## Tambahan: pengingat email terjadwal otomatis (gratis)
+
+Admin mengatur jadwal di tab **Kalender & Pengingat** → panel
+**Pengingat Email Terjadwal Otomatis**: pilih bidang (atau Semua Bidang),
+kegiatan opsional, tanggal + jam kirim, catatan tambahan opsional, lalu
+**Jadwalkan Email**. Jadwal tersimpan di sheet `Pengingat_Terjadwal`
+(dibuat otomatis) dan tampil dengan status Menunggu/Terkirim/Gagal/
+Dibatalkan. Jadwal Menunggu bisa **dibatalkan**; tombol **Kirim Sekarang**
+untuk tes/kirim manual. Isi email terisi otomatis (nama penerima,
+kegiatan, waktu, tempat, sasaran, status, atau daftar kegiatan belum
+terlaksana bidangnya) dan terkirim ke email semua akun aktif bidang
+terpilih — akun Pending dilewati, email sama hanya sekali. Gratis memakai
+kuota email harian Google; sisa kuota tampil di panel.
+
+### Langkah wajib sekali: pasang pemicu
+
+Agar email terkirim sendiri pada waktunya, pemilik project menjalankan
+fungsi pemicu **sekali** di editor Apps Script:
+
+1. Tempel `Kode-api.gs` terbaru, simpan, lalu **Deploy → Kelola deployment
+   → Versi baru → Deploy** seperti biasa.
+2. Di editor Apps Script, pilih fungsi **`pasangPemicuPengingat`** pada
+   dropdown fungsi di toolbar, klik **Jalankan**.
+3. Setujui izin yang diminta Google (mengirim email, pemicu waktu,
+   spreadsheet) bila muncul.
+4. Buka aplikasi sebagai admin, tab Kalender & Pengingat: peringatan
+   "Pemicu belum terpasang" harus hilang dan sisa kuota email tampil.
+
+Pemicu memeriksa jadwal **tiap 15 menit**, jadi email terkirim pada
+pemeriksaan pertama setelah jam yang diatur (bisa terlambat sampai
+±15 menit). Menjalankan `pasangPemicuPengingat` ulang aman: pemicu lama
+diganti, tidak dobel. Tanpa langkah ini jadwal hanya tersimpan dan tidak
+terkirim otomatis — panel menampilkan peringatan tersebut.
