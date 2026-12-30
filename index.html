@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracking Program Kerja & LPJ PPG Jambi Kota 1</title>
+  <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/175B42X8yzWjPwCOmw6bMa2kt5P-mvJcb">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+  <style>
+    :root {
+      --primary-green: #198754;
+      --dark-green: #0f5132;
+      --bg-dashboard: #f4f6f9;
+      --sidebar-width: 260px;
+    }
+    body { background-color: var(--bg-dashboard); font-family: system-ui, -apple-system, sans-serif; color: #333; }
+    .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f5132 0%, #198754 100%); padding: 16px; }
+    .auth-card { width: 100%; max-width: 420px; border: none; border-radius: 24px; box-shadow: 0 1rem 3rem rgba(0,0,0,0.175); }
+    #app-container { display: none; min-height: 100vh; }
+    .sidebar { width: var(--sidebar-width); position: fixed; top: 0; left: 0; height: 100vh; background: #ffffff; border-right: 1px solid #e9ecef; z-index: 1040; display: flex; flex-direction: column; padding: 24px; transition: transform 0.3s ease; overflow-y: auto; }
+    .main-content { margin-left: var(--sidebar-width); padding: 32px; width: calc(100% - var(--sidebar-width)); }
+    .sidebar-brand { font-size: 1.05rem; font-weight: 800; color: var(--dark-green); display: flex; align-items: center; gap: 10px; text-decoration: none; margin-bottom: 36px; }
+    .nav-menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: #6c757d; font-weight: 600; text-decoration: none; border-radius: 12px; margin-bottom: 8px; transition: all 0.2s; }
+    .nav-menu-item:hover, .nav-menu-item.active { background-color: rgba(25, 135, 84, 0.1); color: var(--primary-green); }
+    .card-custom { border: none; border-radius: 20px; box-shadow: 0 .125rem .25rem rgba(0,0,0,0.04); background: #ffffff; }
+    .stat-card-green { background: linear-gradient(135deg, #0f5132 0%, #198754 100%); color: white; border-radius: 20px; }
+    .top-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 30px; flex-wrap: wrap; }
+    
+    .org-chart-node { background: #fff; border: 2px solid var(--primary-green); border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.2s; position: relative; }
+    .org-chart-node:hover { transform: translateY(-3px); }
+    .org-line-vertical { width: 2px; height: 25px; background: var(--primary-green); margin: 0 auto; }
+    .print-kop { display: none; }
+
+    .avatar-wrapper { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+    @media screen and (max-width: 992px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.show { transform: translateX(0); }
+      .main-content { margin-left: 0 !important; width: 100% !important; padding: 16px; }
+      .mobile-navbar { display: flex !important; }
+    }
+    .mobile-navbar { display: none; background: #ffffff; padding: 12px 16px; border-bottom: 1px solid #e9ecef; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1030; }
+
+    @media print {
+      @page { size: A4; margin: 1.5cm; }
+      body { background-color: #ffffff !important; color: #000 !important; }
+      .sidebar, .mobile-navbar, .mobile-navbar *, .top-header, .no-print, .d-print-none, button, input, select, textarea, .modal, .card-custom form {
+        display: none !important;
+      }
+      .main-content { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+      .print-kop { display: block !important; text-align: center; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 20px; }
+      .print-kop img { width: 55px; height: 55px; object-fit: contain; float: left; }
+      .print-kop h4, .print-kop h5, .print-kop p { margin: 0; color: #000 !important; }
+      #prevTitle { font-size: 1.05rem !important; margin-bottom: 3px !important; }
+      #prevTema { font-size: 0.85rem !important; }
+      #proposalPreviewArea, .card-custom { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+      tr, .mb-4 { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LOGIN -->
+  <div id="login-container" class="auth-wrapper">
+    <div class="card auth-card p-4 p-sm-5">
+      <div class="text-center mb-4">
+        <img src="https://lh3.googleusercontent.com/d/175B42X8yzWjPwCOmw6bMa2kt5P-mvJcb" alt="Logo PPG" style="width: 64px; height: 64px; object-fit: contain;" class="mb-3">
+        <h3 class="fw-bold text-dark fs-4">Tracking Proker & LPJ</h3>
+        <p class="text-muted small">Masuk untuk mengelola kegiatan PPG Jambi Kota 1</p>
+      </div>
+      <div id="login-alert" class="alert alert-danger d-none py-2 small" role="alert"></div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">Email</label>
+          <input type="email" id="loginEmail" class="form-control form-control-lg bg-light border-0 fs-6" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold text-secondary">Password</label>
+          <input type="password" id="loginPassword" class="form-control form-control-lg bg-light border-0 fs-6" required>
+        </div>
+        <button type="submit" id="btnLogin" class="btn btn-success btn-lg w-100 fw-semibold rounded-pill shadow-sm mb-3">Masuk Dashboard</button>
+        <div class="text-center mb-3">
+          <small class="text-muted">Belum punya akun PJ?</small>
+          <a href="#" onclick="toggleAuthView('register')" class="text-success text-decoration-none fw-semibold small ms-1">Daftar Akun</a>
+        </div>
+        <hr class="my-3 opacity-25">
+        <div class="p-3 bg-light rounded-4 border text-center">
+          <div class="small fw-semibold text-secondary mb-1">Sudah Daftar & Menunggu Persetujuan?</div>
+          <p class="text-muted mb-2" style="font-size: 0.75rem;">Konfirmasi akun Anda ke Admin agar segera diaktivasi.</p>
+          <a href="https://wa.me/6285766859915?text=Halo%20Admin%20PPG%20Jambi%20Kota%201,%20saya%20sudah%20mendaftar%20dan%20ingin%20konfirmasi%20persetujuan%20(Approval)%20akun.%20Terima%20kasih!" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold shadow-xs">
+            <i class="bi bi-whatsapp me-1"></i> Konfirmasi ke WA Admin (0857-6685-9915)
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. REGISTER -->
+  <div id="register-container" class="auth-wrapper" style="display: none;">
+    <div class="card auth-card p-4 p-sm-5">
+      <div class="text-center mb-4">
+        <img src="https://lh3.googleusercontent.com/d/175B42X8yzWjPwCOmw6bMa2kt5P-mvJcb" alt="Logo PPG" style="width: 56px; height: 56px; object-fit: contain;" class="mb-2">
+        <h3 class="fw-bold text-dark fs-4">Daftar Akun PJ</h3>
+        <p class="text-muted small">Memerlukan persetujuan Admin</p>
+      </div>
+      <div id="register-alert" class="alert alert-danger d-none py-2 small" role="alert"></div>
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">Email</label>
+          <input type="email" id="regEmail" class="form-control bg-light border-0" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">Password</label>
+          <input type="password" id="regPassword" class="form-control bg-light border-0" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">No. WhatsApp (Cth: 0812... / 628...)</label>
+          <input type="text" id="regNoWa" class="form-control bg-light border-0" required placeholder="081234567890">
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold text-secondary">Bidang / Divisi</label>
+          <select class="form-select bg-light border-0" id="regBidang" required>
+            <option value="" disabled selected>Pilih Bidang...</option>
+            <option value="Bid. Pengurus Harian">Bid. Pengurus Harian</option>
+            <option value="Bid. Kurikulum">Bid. Kurikulum</option>
+            <option value="Bid. Tendik">Bid. Tendik</option>
+            <option value="Bid. KMM">Bid. KMM</option>
+            <option value="Bid. Keputrian">Bid. Keputrian</option>
+            <option value="Bid. Penggalang Dana">Bid. Penggalang Dana</option>
+            <option value="Bid. Sarpras">Bid. Sarpras</option>
+            <option value="Bid. Tahfiz">Bid. Tahfiz</option>
+            <option value="Bid. Seni dan Olahraga">Bid. Seni dan Olahraga</option>
+            <option value="Bid. Kemandirian">Bid. Kemandirian</option>
+            <option value="Bid. Bimbingan dan Konseling">Bid. Bimbingan dan Konseling</option>
+            <option value="Bid. ICT">Bid. ICT</option>
+          </select>
+        </div>
+        <button type="submit" id="btnRegister" class="btn btn-success w-100 fw-semibold rounded-pill shadow-sm mb-3">Kirim Pendaftaran</button>
+        <div class="text-center mb-3">
+          <small class="text-muted">Sudah punya akun?</small>
+          <a href="#" onclick="toggleAuthView('login')" class="text-success text-decoration-none fw-semibold small ms-1">Masuk</a>
+        </div>
+        <hr class="my-3 opacity-25">
+        <div class="p-3 bg-light rounded-4 border text-center">
+          <div class="small fw-semibold text-secondary mb-1">Sudah Mendaftar Sebelumnya?</div>
+          <p class="text-muted mb-2" style="font-size: 0.75rem;">Konfirmasi pendaftaran Anda langsung ke WhatsApp Admin.</p>
+          <a href="https://wa.me/6285766859915?text=Halo%20Admin%20PPG%20Jambi%20Kota%201,%20saya%20sudah%20mendaftar%20akun%20PJ.%20Mohon%20bantuannya%20untuk%20persetujuan%20akun.%20Terima%20kasih!" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold shadow-xs">
+            <i class="bi bi-whatsapp me-1"></i> Chat WA Admin (0857-6685-9915)
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. DASHBOARD CONTAINER -->
+  <div id="app-container">
+    <div class="mobile-navbar shadow-sm d-print-none no-print">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-light btn-sm rounded-3" onclick="toggleSidebar()"><i class="bi bi-list fs-5"></i></button>
+        <span class="fw-bold text-success fs-6">PPG Jambi Kota 1</span>
+      </div>
+      <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" onclick="openModalTambahProker()"><i class="bi bi-plus-lg me-1"></i> Tambah</button>
+    </div>
+
+    <div id="sidebarBackdrop" class="modal-backdrop fade show d-none" onclick="toggleSidebar()" style="z-index: 1035;"></div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar shadow-sm" id="appSidebar">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="#" class="sidebar-brand mb-0">
+          <img src="https://lh3.googleusercontent.com/d/175B42X8yzWjPwCOmw6bMa2kt5P-mvJcb" alt="Logo" style="width: 32px; height: 32px; object-fit: contain;">
+          <span>PPG Jambi Kota 1</span>
+        </a>
+        <button class="btn btn-light btn-sm d-lg-none rounded-3" onclick="toggleSidebar()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="text-uppercase text-muted fw-bold mb-2 px-2" style="font-size: 0.65rem;">Menu Utama</div>
+      <a href="#" class="nav-menu-item active" id="navProker" onclick="switchTab('proker')"><i class="bi bi-grid-fill fs-5"></i><span>Rencana & LPJ</span></a>
+      <a href="#" class="nav-menu-item" id="navChart" onclick="switchTab('chart')"><i class="bi bi-bar-chart-fill fs-5"></i><span>Grafik & Kalender</span></a>
+      <a href="#" class="nav-menu-item" id="navStruktur" onclick="switchTab('struktur')"><i class="bi bi-diagram-3-fill fs-5"></i><span>Struktur Pengurus PPG</span></a>
+      <a href="#" class="nav-menu-item" id="navProposal" onclick="switchTab('proposal')"><i class="bi bi-file-earmark-text-fill fs-5"></i><span>Buat Proposal</span></a>
+      <a href="#" class="nav-menu-item" id="navProfil" onclick="switchTab('profil')"><i class="bi bi-person-badge-fill fs-5"></i><span>Data Diri Lengkap</span></a>
+      <a href="#" class="nav-menu-item" id="navUsers" onclick="switchTab('users')" style="display: none;"><i class="bi bi-people-fill fs-5"></i><span>Kelola Akun</span></a>
+
+      <div class="mt-auto pt-3 border-top">
+        <div class="d-flex align-items-center gap-2 px-2 mb-3">
+          <div class="avatar-wrapper bg-success text-white fw-bold flex-shrink-0" id="userInitial">U</div>
+          <div class="overflow-hidden">
+            <div class="fw-bold text-dark small text-truncate" id="userBadgeName">User</div>
+            <div class="text-muted" style="font-size: 0.65rem;" id="userBadgeRole">Role</div>
+          </div>
+        </div>
+        <button class="btn btn-light btn-sm w-100 text-danger fw-semibold rounded-pill" onclick="handleLogout()"><i class="bi bi-box-arrow-right me-1"></i> Keluar</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+      <!-- KOP CETAK SURAT -->
+      <div class="print-kop">
+        <img src="https://lh3.googleusercontent.com/d/175B42X8yzWjPwCOmw6bMa2kt5P-mvJcb" alt="Logo">
+        <h5 class="fw-bold">PENGURUS PENDIDIKAN PENGAMALAN ISLAM (PPG)</h5>
+        <h4 class="fw-bold text-uppercase">DAERAH KOTA JAMBI - KOTA JAMBI 1</h4>
+        <p style="font-size: 0.8rem;" class="text-muted">Laporan Program Kerja & Pertanggungjawaban (LPJ) Kegiatan</p>
+      </div>
+
+      <div class="top-header no-print">
+        <div>
+          <h2 class="fw-bold text-dark mb-1 fs-3" id="headerTitle">Rencana Kegiatan & LPJ</h2>
+          <p class="text-muted small mb-0" id="headerSubtitle">Kelola jadwal kegiatan, evaluasi, hambatan, serta LPJ.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <input type="file" id="importExcelFile" class="d-none" accept=".csv" onchange="handleImportExcel(event)">
+          <div id="actionExportWrapper">
+            <button class="btn btn-outline-success btn-sm rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown"><i class="bi bi-download me-1"></i> Ekspor / Impor</button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-4">
+              <li><a class="dropdown-item py-2 small" href="#" onclick="exportToExcel()"><i class="bi bi-file-earmark-excel text-success me-2"></i>Ekspor CSV / Excel</a></li>
+              <li><a class="dropdown-item py-2 small" href="#" onclick="document.getElementById('importExcelFile').click()"><i class="bi bi-file-earmark-arrow-up text-primary me-2"></i>Impor CSV</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item py-2 small" href="#" onclick="exportToPDF()"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Cetak / PDF</a></li>
+            </ul>
+          </div>
+          <div id="actionAddWrapper" class="d-none d-lg-block">
+            <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" onclick="openModalTambahProker()"><i class="bi bi-plus-lg me-1"></i> Tambah Kegiatan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: RENCANA & LPJ -->
+      <div id="viewProker">
+        <div class="row g-3 mb-4 no-print">
+          <div class="col-xl-3 col-6">
+            <div class="card stat-card-green p-3 p-md-4 shadow-sm">
+              <h6 class="text-white-50 small mb-1">Total Kegiatan</h6>
+              <h2 class="fw-bold mb-0 fs-2" id="statTotal">0</h2>
+            </div>
+          </div>
+          <div class="col-xl-3 col-6">
+            <div class="card card-custom p-3 p-md-4">
+              <h6 class="text-muted small mb-1">Terlaksana</h6>
+              <h2 class="fw-bold text-success mb-0 fs-2" id="statTerlaksana">0</h2>
+            </div>
+          </div>
+          <div class="col-xl-3 col-6">
+            <div class="card card-custom p-3 p-md-4">
+              <h6 class="text-muted small mb-1">Belum Terlaksana</h6>
+              <h2 class="fw-bold text-danger mb-0 fs-2" id="statBelum">0</h2>
+            </div>
+          </div>
+          <div class="col-xl-3 col-6">
+            <div class="card card-custom p-3 p-md-4">
+              <h6 class="text-muted small mb-1">Total Biaya</h6>
+              <h5 class="fw-bold text-primary mb-0 fs-5" id="statBudget">Rp 0</h5>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-custom p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <h5 class="fw-bold text-dark mb-0 fs-5">Matriks Kegiatan & LPJ</h5>
+              <small class="text-muted" id="printSubtitle">PPG Jambi Kota 1</small>
+            </div>
+            <div class="no-print w-100 w-md-auto">
+              <input type="text" id="searchBox" class="form-control form-control-sm bg-light border-0 rounded-pill px-3" placeholder="Cari kegiatan..." onkeyup="filterTable()">
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem; min-width: 800px;">
+              <thead class="table-light text-secondary">
+                <tr>
+                  <th class="ps-3 py-3">#</th>
+                  <th>Rencana Kegiatan</th>
+                  <th>Bidang</th>
+                  <th>Peserta / Tempat</th>
+                  <th>Sasaran / Tujuan</th>
+                  <th>Waktu Pelaksanaan</th>
+                  <th>Biaya</th>
+                  <th>Evaluasi</th>
+                  <th>Hambatan</th>
+                  <th>LPJ (PDF / Link)</th>
+                  <th class="text-end pe-3 no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="prokerTableBody">
+                <tr><td colspan="11" class="text-center py-4 text-muted">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: GRAFIK & KALENDER (REVISI 1: FILTER BULAN & TAHUN ROBUST) -->
+      <div id="viewChart" style="display: none;">
+        <div class="card card-custom p-4 mb-4 border-start border-success border-4">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <div>
+              <h5 class="fw-bold text-dark mb-1"><i class="bi bi-calendar-event text-success me-2"></i>Kalender & Pengingat Jadwal Proker</h5>
+              <p class="text-muted small mb-0">Daftar agenda kegiatan lengkap dengan tombol pengingat WhatsApp PJ &amp; Konfirmasi Evaluasi/LPJ.</p>
+            </div>
+            <span class="badge bg-success px-3 py-2 rounded-pill" id="calendarUserBadge">Semua Divisi</span>
+          </div>
+
+          <div class="row g-2 align-items-end mb-3 no-print bg-light p-3 rounded-3" id="calendarFilterRow">
+            <div class="col-md-3 col-sm-6" id="colFilterBulan">
+              <label class="form-label small fw-semibold text-secondary mb-1">Filter Bulan Pelaksanaan</label>
+              <select class="form-select form-select-sm bg-white border" id="filterBulan" onchange="applyCalendarFilter()">
+                <option value="">Semua Bulan (Januari - Desember)</option>
+                <option value="01">01 - Januari</option>
+                <option value="02">02 - Februari</option>
+                <option value="03">03 - Maret</option>
+                <option value="04">04 - April</option>
+                <option value="05">05 - Mei</option>
+                <option value="06">06 - Juni</option>
+                <option value="07">07 - Juli</option>
+                <option value="08">08 - Agustus</option>
+                <option value="09">09 - September</option>
+                <option value="10">10 - Oktober</option>
+                <option value="11">11 - November</option>
+                <option value="12">12 - Desember</option>
+              </select>
+            </div>
+            <div class="col-md-3 col-sm-6" id="colFilterTahun">
+              <label class="form-label small fw-semibold text-secondary mb-1">Filter Tahun</label>
+              <select class="form-select form-select-sm bg-white border" id="filterTahun" onchange="applyCalendarFilter()">
+                <option value="">Semua Tahun</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+                <option value="2028">2028</option>
+                <option value="2029">2029</option>
+                <option value="2030">2030</option>
+              </select>
+            </div>
+            <div class="col-md-4 col-sm-8" id="wrapperFilterBidang" style="display: none;">
+              <label class="form-label small fw-semibold text-secondary mb-1"><i class="bi bi-funnel text-success me-1"></i>Filter Bidang (Admin)</label>
+              <select class="form-select form-select-sm bg-white border" id="filterBidang" onchange="applyCalendarFilter()">
+                <option value="">Semua Bidang / Divisi</option>
+              </select>
+            </div>
+            <div class="col-md-2 col-sm-4" id="colResetFilter">
+              <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 w-100" onclick="resetCalendarFilter()"><i class="bi bi-arrow-counterclockwise me-1"></i> Reset</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.85rem;">
+              <thead class="table-light text-secondary">
+                <tr>
+                  <th class="ps-3 py-2">Waktu Pelaksanaan</th>
+                  <th>Nama Kegiatan</th>
+                  <th>Bidang</th>
+                  <th>Tempat & Sasaran</th>
+                  <th>Status Evaluasi</th>
+                  <th class="text-center">Kirim WA PJ</th>
+                  <th class="text-center">Konfirmasi / LPJ</th>
+                </tr>
+              </thead>
+              <tbody id="calendarTableBody">
+                <tr><td colspan="7" class="text-center py-3 text-muted">Belum ada agenda jadwal.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-custom p-4 mb-4">
+          <h5 class="fw-bold mb-2">Grafik Status Pelaksanaan Kegiatan</h5>
+          <p class="text-muted small mb-4">Perbandingan status Terlaksana, Tidak Terlaksana, dan Belum.</p>
+          <div id="evalChart" style="width: 100%; height: 350px;"></div>
+        </div>
+
+        <div class="card card-custom p-4 mb-4">
+          <h5 class="fw-bold mb-2">Grafik Ketercapaian Gabungan per Bidang</h5>
+          <p class="text-muted small mb-4">Statistik rincian status program kerja di setiap bidang / divisi.</p>
+          <div id="evalChartBidang" style="width: 100%; height: 400px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: STRUKTUR PENGURUS PPG (REVISI 3: DUKUNGAN LEBIH DARI 1 NAMA) -->
+      <div id="viewStruktur" style="display: none;">
+        <div class="card card-custom p-4 mb-4" id="printAreaStruktur">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+              <h4 class="fw-bold text-success mb-1">BAGAN STRUKTUR PENGURUS PPG</h4>
+              <p class="text-muted small mb-0">Pembina Penggerak Generus (PPG) Daerah Kota Jambi - Kota Jambi 1</p>
+            </div>
+            <div class="d-flex gap-2 no-print">
+              <button class="btn btn-outline-success btn-sm rounded-pill px-3 shadow-sm" onclick="exportToPDF()"><i class="bi bi-file-earmark-pdf me-1"></i> Ekspor PDF</button>
+              <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm d-none" id="btnAdminEditStruktur" onclick="openModalEditStruktur()"><i class="bi bi-pencil-square me-1"></i> Edit Pengurus</button>
+            </div>
+          </div>
+
+          <!-- PEMBINA -->
+          <div class="d-flex justify-content-center mb-3">
+            <div class="org-chart-node bg-success text-white" style="min-width: 300px; max-width: 480px; width: 100%;">
+              <h6 class="fw-bold mb-1">PEMBINA PPG</h6>
+              <p class="small mb-0 text-white-50">Penggerak Generus Daerah</p>
+              <hr class="my-2 border-white">
+              <div id="lblNamaPembina">-</div>
+            </div>
+          </div>
+          <div class="org-line-vertical"></div>
+
+          <!-- KETUA -->
+          <div class="d-flex justify-content-center mb-3">
+            <div class="org-chart-node border-success" style="min-width: 300px; max-width: 480px; width: 100%;">
+              <h6 class="fw-bold text-success mb-1">KETUA PENGURUS</h6>
+              <p class="small mb-0 text-muted">PPG Jambi Kota 1</p>
+              <hr class="my-2">
+              <div id="lblNamaKetua">-</div>
+            </div>
+          </div>
+          <div class="org-line-vertical"></div>
+
+          <!-- WAKIL KETUA -->
+          <div class="d-flex justify-content-center mb-3">
+            <div class="org-chart-node border-success" style="min-width: 300px; max-width: 480px; width: 100%;">
+              <h6 class="fw-bold text-success mb-1">WAKIL KETUA PENGURUS</h6>
+              <p class="small mb-0 text-muted">PPG Jambi Kota 1</p>
+              <hr class="my-2">
+              <div id="lblNamaWakilKetua">-</div>
+            </div>
+          </div>
+          <div class="org-line-vertical"></div>
+
+          <!-- SEKRETARIS & BENDAHARA -->
+          <div class="row justify-content-center g-4 mb-3">
+            <div class="col-md-5 text-center">
+              <div class="org-chart-node h-100">
+                <h6 class="fw-bold text-dark mb-1">SEKRETARIS</h6>
+                <hr class="my-2">
+                <div id="lblNamaSekretaris">-</div>
+              </div>
+            </div>
+            <div class="col-md-5 text-center">
+              <div class="org-chart-node h-100">
+                <h6 class="fw-bold text-dark mb-1">BENDAHARA</h6>
+                <hr class="my-2">
+                <div id="lblNamaBendahara">-</div>
+              </div>
+            </div>
+          </div>
+          <div class="org-line-vertical"></div>
+
+          <div class="text-center mb-3">
+            <span class="badge bg-success px-4 py-2 rounded-pill fw-bold">BIDANG - BIDANG / DIVISI PENDUKUNG</span>
+          </div>
+          <div class="row g-3" id="bidangStrukturContainer"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: PEMBUAT PROPOSAL FORMAT LENGKAP (REVISI 4: PERHITUNGAN RAB BY SYSTEM) -->
+      <div id="viewProposal" style="display: none;">
+        <div class="card card-custom p-4 mb-4 no-print">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+              <h4 class="fw-bold text-success mb-1"><i class="bi bi-file-earmark-text-fill me-2"></i>Formulir Pembuat Proposal Kegiatan</h4>
+              <p class="text-muted small mb-0">Lengkapi setiap Bab di bawah ini sesuai standar proposal organisasi.</p>
+            </div>
+            <button class="btn btn-success rounded-pill px-4 shadow-sm" onclick="exportToPDF()"><i class="bi bi-printer-fill me-1"></i> Cetak / Simpan PDF</button>
+          </div>
+
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Informasi Utama Proposal</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Nama Kegiatan</label>
+              <input type="text" class="form-control bg-light border-0" id="propNama" value="Camping Generus PPG Jambi Kota 1" oninput="updateProposalPreview()">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Tema Kegiatan</label>
+              <input type="text" class="form-control bg-light border-0" id="propTema" value="Membangun Kekompakan dan Kemandirian Generasi Penerus yang Berakhlakul Karimah" oninput="updateProposalPreview()">
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Bab I: Latar Belakang</h6>
+          <div class="mb-4">
+            <textarea class="form-control bg-light border-0" id="propLatarBelakang" rows="3" oninput="updateProposalPreview()">Generasi penerus merupakan aset penting dalam estafet perjuangan dan pembinaan karakter. Untuk membina kebersamaan, perlu diadakan kegiatan edukatif dan rekreatif yang berkesinambungan.</textarea>
+          </div>
+
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Bab II: Dasar Kegiatan</h6>
+          <div class="mb-4">
+            <textarea class="form-control bg-light border-0" id="propDasar" rows="3" oninput="updateProposalPreview()">1. Program Kerja Tahunan PPG Jambi Kota 1.
+2. Hasil Musyawarah Pengurus Harian dan Bidang Terkait.
+3. Upaya penguatan kemandirian dan keakraban antar generus.</textarea>
+          </div>
+
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Bab III: Tujuan Kegiatan</h6>
+          <div class="mb-4">
+            <label class="form-label small fw-semibold">Tujuan Umum</label>
+            <input type="text" class="form-control bg-light border-0 mb-2" id="propTujuanUmum" value="Meningkatkan kerukunan, kekompakan, dan kerjasama generus." oninput="updateProposalPreview()">
+            <label class="form-label small fw-semibold">Tujuan Khusus (Poin-poin)</label>
+            <textarea class="form-control bg-light border-0" id="propTujuanKhusus" rows="3" oninput="updateProposalPreview()">1. Mempererat ukhuwah antar peserta.
+2. Melatih kepemimpinan dan kemandirian.
+3. Mengembangkan keterampilan organisasi.</textarea>
+          </div>
+
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Bab IV: Waktu dan Tempat</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Hari / Tanggal</label>
+              <input type="text" class="form-control bg-light border-0" id="propTanggal" value="Sabtu - Minggu, 18 - 19 Juli 2026" oninput="updateProposalPreview()">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Waktu</label>
+              <input type="text" class="form-control bg-light border-0" id="propWaktu" value="08.00 WIB - Selesai" oninput="updateProposalPreview()">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Tempat</label>
+              <input type="text" class="form-control bg-light border-0" id="propTempat" value="Bumi Perkemahan Pramuka" oninput="updateProposalPreview()">
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Bab V: Peserta</h6>
+          <div class="mb-4">
+            <textarea class="form-control bg-light border-0" id="propPeserta" rows="2" oninput="updateProposalPreview()">Seluruh Generus PPG Jambi Kota 1 (Target: ±50 orang).</textarea>
+          </div>
+
+          <!-- RUNDOWN -->
+          <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+            <h6 class="fw-bold text-dark mb-0">Bab VI: Susunan Acara (Rundown)</h6>
+            <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="addAcaraRow()"><i class="bi bi-plus-lg me-1"></i> Tambah Jadwal</button>
+          </div>
+          <div id="acaraContainer" class="mb-4">
+            <div class="row g-2 mb-2 acara-row align-items-center bg-light p-2 rounded-3">
+              <div class="col-md-3"><input type="text" class="form-control form-control-sm bg-white border ac-waktu" value="08:00 - 09:00" oninput="updateProposalPreview()"></div>
+              <div class="col-md-4"><input type="text" class="form-control form-control-sm bg-white border ac-nama" value="Registrasi & Pembukaan" oninput="updateProposalPreview()"></div>
+              <div class="col-md-4"><input type="text" class="form-control form-control-sm bg-white border ac-ket" value="Panitia & Seluruh Peserta" oninput="updateProposalPreview()"></div>
+              <div class="col-md-1 text-end"><button class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.row').remove(); updateProposalPreview();"><i class="bi bi-trash"></i></button></div>
+            </div>
+          </div>
+
+          <!-- KEPANITIAAN -->
+          <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+            <h6 class="fw-bold text-dark mb-0">Bab VII: Susunan Kepanitiaan</h6>
+            <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="addPanitiaRow()"><i class="bi bi-plus-lg me-1"></i> Tambah Panitia</button>
+          </div>
+          <div id="panitiaContainer" class="mb-4">
+            <div class="row g-2 mb-2 panitia-row align-items-center bg-light p-2 rounded-3">
+              <div class="col-md-6"><input type="text" class="form-control form-control-sm bg-white border pan-nama" value="Rifky Dawam Habibullah, S.Kom." oninput="updateProposalPreview()"></div>
+              <div class="col-md-5">
+                <select class="form-select form-select-sm bg-white border pan-jabatan" onchange="updateProposalPreview()">
+                  <option value="Pembina">Pembina</option>
+                  <option value="Ketua Pelaksana" selected>Ketua Pelaksana</option>
+                  <option value="Wakil Ketua">Wakil Ketua</option>
+                  <option value="Sekretaris">Sekretaris</option>
+                  <option value="Bendahara">Bendahara</option>
+                  <option value="Seksi Acara">Seksi Acara</option>
+                  <option value="Seksi Konsumsi">Seksi Konsumsi</option>
+                  <option value="Seksi Peralatan & Logistik">Seksi Peralatan & Logistik</option>
+                </select>
+              </div>
+              <div class="col-md-1 text-end"><button class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.row').remove(); updateProposalPreview();"><i class="bi bi-trash"></i></button></div>
+            </div>
+          </div>
+
+          <!-- RAB INPUT DENGAN PERHITUNGAN OTOMATIS OLEH SISTEM -->
+          <div class="d-flex justify-content-between align-items-center mb-2 border-bottom pb-2">
+            <div>
+              <h6 class="fw-bold text-dark mb-0">Bab VIII: Rencana Anggaran Biaya (RAB)</h6>
+              <small class="text-muted">Subtotal per item dan total kebutuhan dana dihitung otomatis oleh sistem.</small>
+            </div>
+            <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="addRabRow()"><i class="bi bi-plus-lg me-1"></i> Tambah Item Anggaran</button>
+          </div>
+
+          <!-- Header Kolom RAB Form -->
+          <div class="row g-2 px-2 text-muted fw-semibold small mb-1 d-none d-md-flex">
+            <div class="col-md-3">Nama Kebutuhan / Item</div>
+            <div class="col-md-3">Keterangan / Spesifikasi</div>
+            <div class="col-md-1 text-center">Qty / Vol</div>
+            <div class="col-md-2">Harga Satuan (Rp)</div>
+            <div class="col-md-2 text-end">Subtotal (Otomatis)</div>
+            <div class="col-md-1 text-end">Aksi</div>
+          </div>
+
+          <div id="rabContainer" class="mb-3">
+            <div class="row g-2 mb-2 rab-row align-items-center bg-light p-2 rounded-3">
+              <div class="col-md-3"><input type="text" class="form-control form-control-sm bg-white border rab-nama" value="Sewa Tenda & Lokasi" placeholder="Nama Item" oninput="updateProposalPreview()"></div>
+              <div class="col-md-3"><input type="text" class="form-control form-control-sm bg-white border rab-ket" value="Paket 2 Hari 1 Malam" placeholder="Keterangan" oninput="updateProposalPreview()"></div>
+              <div class="col-md-1"><input type="number" class="form-control form-control-sm bg-white border rab-qty text-center" value="1" min="1" oninput="calculateRabRow(this)"></div>
+              <div class="col-md-2"><input type="number" class="form-control form-control-sm bg-white border rab-harga" value="500000" min="0" placeholder="Harga Satuan" oninput="calculateRabRow(this)"></div>
+              <div class="col-md-2"><input type="text" class="form-control form-control-sm bg-white border text-end fw-semibold text-success rab-subtotal" readonly value="Rp 500.000"></div>
+              <div class="col-md-1 text-end"><button class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.row').remove(); calcRabTotal();"><i class="bi bi-trash"></i></button></div>
+            </div>
+          </div>
+
+          <!-- Ringkasan Anggaran di Form Input -->
+          <div class="card bg-light border-0 p-3 mb-4 rounded-3">
+            <div class="row align-items-center">
+              <div class="col-md-6 mb-2 mb-md-0">
+                <span class="text-secondary small fw-semibold">Total Kebutuhan Anggaran:</span>
+                <h4 class="fw-bold text-success mb-0" id="formRabGrandTotal">Rp 500.000</h4>
+              </div>
+              <div class="col-md-6 text-md-end">
+                <span class="text-secondary small">Kekurangan Dana Bersih:</span>
+                <h5 class="fw-bold text-danger mb-0" id="formRabKekurangan">Rp 300.000</h5>
+              </div>
+            </div>
+          </div>
+
+          <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Bab IX & X: Sumber Dana & Pengesahan</h6>
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Kas / Dana Masuk Awal (Rp)</label>
+              <input type="number" class="form-control bg-light border-0" id="propDanaAwal" value="200000" min="0" oninput="calcRabTotal()">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Nama Pembina</label>
+              <input type="text" class="form-control bg-light border-0" id="propPembina" value="Bpk. Hasanuddin & Tim Pembina" oninput="updateProposalPreview()">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Nama Ketua Pelaksana</label>
+              <input type="text" class="form-control bg-light border-0" id="propKetua" value="Rifky Dawam Habibullah, S.Kom." oninput="updateProposalPreview()">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Kota & Tanggal Surat</label>
+              <input type="text" class="form-control bg-light border-0" id="propKotaTanggal" value="Jambi, 16 November 2026" oninput="updateProposalPreview()">
+            </div>
+          </div>
+        </div>
+
+        <!-- PRATINJAU / PREVIEW CETAK PROPOSAL -->
+        <div class="card card-custom p-5 shadow-sm bg-white" id="proposalPreviewArea">
+          <div class="text-center mb-4 pb-2 border-bottom">
+            <h5 class="fw-bold mb-1 text-dark" id="prevTitle" style="font-size: 1.05rem; letter-spacing: 0.3px;">PROPOSAL KEGIATAN</h5>
+            <div class="text-muted fst-italic" id="prevTema" style="font-size: 0.85rem;">-</div>
+          </div>
+          <div class="mb-4"><h6 class="fw-bold text-success">I. LATAR BELAKANG</h6><p class="small text-secondary" style="text-align: justify;" id="prevLatarBelakang">-</p></div>
+          <div class="mb-4"><h6 class="fw-bold text-success">II. DASAR KEGIATAN</h6><ul class="small text-secondary ps-3" id="prevDasarList"></ul></div>
+          <div class="mb-4">
+            <h6 class="fw-bold text-success">III. TUJUAN KEGIATAN</h6>
+            <p class="small text-secondary mb-1"><strong>Tujuan Umum:</strong> <span id="prevTujuanUmum">-</span></p>
+            <p class="small text-secondary mb-1"><strong>Tujuan Khusus:</strong></p>
+            <ul class="small text-secondary ps-3 mb-0" id="prevTujuanKhususList"></ul>
+          </div>
+          <div class="mb-4">
+            <h6 class="fw-bold text-success">IV. WAKTU DAN TEMPAT</h6>
+            <ul class="small text-secondary ps-3 mb-0">
+              <li><strong>Hari / Tanggal:</strong> <span id="prevTanggal">-</span></li>
+              <li><strong>Waktu:</strong> <span id="prevWaktu">-</span></li>
+              <li><strong>Tempat:</strong> <span id="prevTempat">-</span></li>
+            </ul>
+          </div>
+          <div class="mb-4"><h6 class="fw-bold text-success">V. PESERTA</h6><p class="small text-secondary mb-0" id="prevPeserta">-</p></div>
+          <div class="mb-4">
+            <h6 class="fw-bold text-success">VI. SUSUNAN ACARA</h6>
+            <table class="table table-bordered table-sm align-middle" style="font-size: 0.8rem;">
+              <thead class="table-light"><tr><th style="width: 25%;">Waktu</th><th style="width: 35%;">Nama Kegiatan</th><th style="width: 40%;">Keterangan</th></tr></thead>
+              <tbody id="prevAcaraBody"></tbody>
+            </table>
+          </div>
+          <div class="mb-4"><h6 class="fw-bold text-success">VII. SUSUNAN KEPANITIAAN</h6><ul class="small text-secondary ps-3 mb-0" id="prevPanitiaList"></ul></div>
+          <div class="mb-4">
+            <h6 class="fw-bold text-success">VIII. RENCANA ANGGARAN BIAYA (RAB) & SUMBER DANA</h6>
+            <table class="table table-bordered table-sm align-middle mb-3" style="font-size: 0.8rem;">
+              <thead class="table-light"><tr><th>No</th><th>Nama Item</th><th>Keterangan</th><th class="text-center">QTY</th><th class="text-end">Harga Satuan</th><th class="text-end">Jumlah Subtotal</th></tr></thead>
+              <tbody id="prevRabBody"></tbody>
+              <tfoot>
+                <tr class="fw-bold table-light"><td colspan="5" class="text-end">TOTAL KEBUTUHAN DANA:</td><td class="text-end text-success" id="prevRabTotal">Rp 0</td></tr>
+              </tfoot>
+            </table>
+            <!-- Elemen Sumber Dana -->
+            <div class="p-3 bg-light rounded-3 small">
+              <div class="d-flex justify-content-between mb-1"><span>Kas / Dana Masuk Awal:</span><strong id="prevDanaMasuk" class="text-success">Rp 0</strong></div>
+              <div class="d-flex justify-content-between"><span>Kekurangan Dana yang Dibutuhkan:</span><strong id="prevKekuranganDana" class="text-danger">Rp 0</strong></div>
+            </div>
+          </div>
+          <div class="mb-4">
+            <h6 class="fw-bold text-success">IX. PENUTUP</h6>
+            <p class="small text-secondary" style="text-align: justify;">Demikian proposal kegiatan ini kami susun sebagai acuan pelaksanaan kegiatan. Besar harapan kami agar program ini dapat terlaksana dengan baik atas dukungan segenap pengurus dan pembina.</p>
+            <div class="row mt-5 pt-3">
+              <div class="col-6"><p class="small mb-5">Mengetahui,<br>Pembina PPG Jambi Kota 1,</p><p class="fw-bold text-decoration-underline mb-0" id="prevSignPembina">-</p></div>
+              <div class="col-6 text-end"><p class="small mb-5"><span id="prevSignKotaTanggal">-</span><br>Ketua Pelaksana,</p><p class="fw-bold text-decoration-underline mb-0" id="prevSignKetua">-</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: DATA DIRI LENGKAP (REVISI 2: FOTO PROFIL BISA LANGSUNG TAMPIL) -->
+      <div id="viewProfil" style="display: none;">
+        <div class="row justify-content-center">
+          <div class="col-md-8">
+            <div class="card card-custom p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-person-badge text-success me-2"></i>Data Diri Lengkap</h5>
+              </div>
+              <form id="form-data-diri" onsubmit="simpanDataDiri(event)">
+                <div class="text-center mb-3">
+                  <div class="position-relative d-inline-block">
+                    <img id="profile-img" src="https://lh3.googleusercontent.com/d/175B42X8yzWjPwCOmw6bMa2kt5P-mvJcb" class="rounded-circle border mb-2 shadow-sm" style="width: 110px; height: 110px; object-fit: cover;">
+                  </div>
+                  <div>
+                    <label class="btn btn-sm btn-outline-success rounded-pill px-3">
+                      <i class="bi bi-camera me-1"></i> Pilih Foto Baru
+                      <input type="file" id="input-foto" accept="image/*" class="d-none" onchange="previewFoto(event)">
+                    </label>
+                    <div class="text-muted small mt-1">Format: JPG, PNG, atau WEBP.</div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small">Nama Lengkap</label>
+                  <input type="text" id="input-nama" class="form-control bg-light border-0" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small">Jabatan / Peran</label>
+                  <select id="input-jabatan" class="form-select bg-light border-0" required>
+                    <option value="PJ Bidang">PJ Bidang</option>
+                    <option value="Anggota Bidang">Anggota Bidang</option>
+                    <option value="Pengurus Harian">Pengurus Harian</option>
+                    <option value="Pembina">Pembina</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small">Nomor Telepon / WhatsApp</label>
+                  <input type="text" id="input-telepon" class="form-control bg-light border-0" placeholder="081234567890">
+                </div>
+                <button type="submit" id="btnSimpanProfil" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">Simpan Perubahan</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: KELOLA AKUN (ADMIN ONLY) -->
+      <div id="viewUsers" style="display: none;">
+        <div class="card card-custom p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0">Manajemen Akun & Nomor WhatsApp PJ</h5>
+            <button class="btn btn-success btn-sm rounded-pill px-3" onclick="openModalTambahUser()"><i class="bi bi-person-plus-fill me-1"></i> Tambah Akun</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem; min-width: 700px;">
+              <thead class="table-light text-secondary">
+                <tr><th>#</th><th>Foto</th><th>Email</th><th>No. WhatsApp</th><th>Role</th><th>Bidang</th><th>Status</th><th class="text-end">Aksi</th></tr>
+              </thead>
+              <tbody id="userTableBody"><tr><td colspan="8" class="text-center py-4 text-muted">Memuat data...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: STRUKTUR (REVISI 3: DUKUNGAN LEBIH DARI 1 NAMA) -->
+  <div class="modal fade" id="strukturModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header bg-success text-white px-4 py-3 rounded-top-4">
+          <h5 class="modal-title fw-bold">Edit Struktur Pengurus Organisasi</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="strukturForm" onsubmit="handleStrukturSubmit(event)">
+          <div class="modal-body p-4">
+            <div class="alert alert-info py-2 small mb-3">
+              <i class="bi bi-info-circle me-1"></i> <strong>Tips:</strong> Anda dapat memasukkan lebih dari satu nama pada setiap posisi dengan memisahkannya menggunakan tanda koma (<code>,</code>) atau baris baru (Enter).
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Nama Pembina PPG (Bisa lebih dari 1)</label>
+              <textarea class="form-control bg-light border-0" id="editNamaPembina" rows="2" placeholder="Contoh: Bpk. Hasanuddin, Bpk. H. Abdurrahman" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Nama Ketua Pengurus (Bisa lebih dari 1)</label>
+              <textarea class="form-control bg-light border-0" id="editNamaKetua" rows="2" placeholder="Contoh: Rifky Dawam Habibullah, S.Kom." required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Nama Wakil Ketua Pengurus (Bisa lebih dari 1)</label>
+              <textarea class="form-control bg-light border-0" id="editNamaWakilKetua" rows="2" placeholder="Contoh: Nama Wakil Ketua 1, Nama Wakil Ketua 2"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Nama Sekretaris (Bisa lebih dari 1)</label>
+              <textarea class="form-control bg-light border-0" id="editNamaSekretaris" rows="2" placeholder="Contoh: Nama Sekretaris 1, Nama Sekretaris 2" required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Nama Bendahara (Bisa lebih dari 1)</label>
+              <textarea class="form-control bg-light border-0" id="editNamaBendahara" rows="2" placeholder="Contoh: Nama Bendahara 1, Nama Bendahara 2" required></textarea>
+            </div>
+            <hr class="my-3">
+            <h6 class="fw-bold text-success mb-2">Penanggung Jawab (PJ) Per Bidang</h6>
+            <div id="editBidangPejabatContainer"></div>
+          </div>
+          <div class="modal-footer bg-light px-4 py-3 rounded-bottom-4">
+            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-success rounded-pill px-4">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PROKER (RENCANA KEGIATAN) -->
+  <div class="modal fade" id="prokerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header bg-success text-white px-4 py-3 rounded-top-4">
+          <h5 class="modal-title fw-bold" id="modalTitle">Tambah Rencana Kegiatan</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="prokerForm" onsubmit="handleProkerSubmit(event)">
+          <div class="modal-body p-4">
+            <input type="hidden" id="rowIndex">
+            <div class="mb-3"><label class="form-label fw-semibold small">Rencana Kegiatan</label><input type="text" class="form-control bg-light border-0" id="namaKegiatan" required></div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold small">Bidang / Divisi</label>
+                <select class="form-select bg-light border-0" id="bidang" required>
+                  <option value="" disabled selected>Pilih Bidang...</option>
+                  <option value="Bid. Pengurus Harian">Bid. Pengurus Harian</option>
+                  <option value="Bid. Kurikulum">Bid. Kurikulum</option>
+                  <option value="Bid. Tendik">Bid. Tendik</option>
+                  <option value="Bid. KMM">Bid. KMM</option>
+                  <option value="Bid. Keputrian">Bid. Keputrian</option>
+                  <option value="Bid. Penggalang Dana">Bid. Penggalang Dana</option>
+                  <option value="Bid. Sarpras">Bid. Sarpras</option>
+                  <option value="Bid. Tahfiz">Bid. Tahfiz</option>
+                  <option value="Bid. Seni dan Olahraga">Bid. Seni dan Olahraga</option>
+                  <option value="Bid. Kemandirian">Bid. Kemandirian</option>
+                  <option value="Bid. Bimbingan dan Konseling">Bid. Bimbingan dan Konseling</option>
+                  <option value="Bid. ICT">Bid. ICT</option>
+                </select>
+              </div>
+              <div class="col-md-6 mb-3"><label class="form-label fw-semibold small">Peserta</label><input type="text" class="form-control bg-light border-0" id="peserta" required></div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3"><label class="form-label fw-semibold small">Tempat</label><input type="text" class="form-control bg-light border-0" id="tempat" required></div>
+              <div class="col-md-6 mb-3"><label class="form-label fw-semibold small">Sasaran / Tujuan</label><input type="text" class="form-control bg-light border-0" id="sasaran" required></div>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3"><label class="form-label fw-semibold small">Waktu Pelaksanaan</label><input type="datetime-local" class="form-control bg-light border-0" id="bulanPelaksanaan" required></div>
+              <div class="col-md-6 mb-3"><label class="form-label fw-semibold small">Estimasi Biaya (Rp)</label><input type="number" class="form-control bg-light border-0" id="estimasiBiaya" min="0" value="0" required></div>
+            </div>
+            <div class="mb-3"><label class="form-label fw-semibold small">Keterangan</label><input type="text" class="form-control bg-light border-0" id="keterangan"></div>
+            <div id="prokerStatusHint" class="alert alert-light border small text-muted mb-0">
+              <i class="bi bi-info-circle text-success me-1"></i>Kegiatan baru otomatis berstatus <strong>Belum Terlaksana</strong>. Pengisian Evaluasi, Hambatan &amp; LPJ dilakukan melalui tombol <strong>Konfirmasi</strong> di tabel setelah kegiatan berjalan.
+            </div>
+          </div>
+          <div class="modal-footer bg-light px-4 py-3 rounded-bottom-4">
+            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" id="btnSaveProker" class="btn btn-success rounded-pill px-4">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIRMASI KEGIATAN, EVALUASI, HAMBATAN & LPJ -->
+  <div class="modal fade" id="evaluasiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header bg-success text-white px-4 py-3 rounded-top-4">
+          <h5 class="modal-title fw-bold"><i class="bi bi-clipboard-check me-2"></i>Konfirmasi Kegiatan, Evaluasi &amp; LPJ</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="evaluasiForm" onsubmit="handleEvaluasiSubmit(event)">
+          <div class="modal-body p-4">
+            <input type="hidden" id="evalRowIndex">
+            <div class="p-3 bg-light rounded-3 border mb-3">
+              <div class="fw-bold text-dark" id="evalNamaKegiatan">-</div>
+              <div class="small text-muted mt-1">
+                <span class="badge bg-white text-dark border me-2" id="evalBidang">-</span>
+                <i class="bi bi-calendar-event me-1"></i><span id="evalWaktu">-</span>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Status Evaluasi</label>
+              <select class="form-select bg-light border-0" id="evalStatus" required>
+                <option value="Terlaksana">Terlaksana</option>
+                <option value="Tidak Terlaksana">Tidak Terlaksana</option>
+                <option value="Belum Terlaksana">Belum Terlaksana</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Hambatan</label>
+              <textarea class="form-control bg-light border-0" id="evalHambatan" rows="2" placeholder="Tuliskan hambatan selama pelaksanaan (jika ada)..."></textarea>
+            </div>
+            <div class="mb-2 p-3 bg-light rounded-3 border">
+              <label class="form-label fw-bold text-success small">LPJ (Pilih File PDF atau Tautkan Link)</label>
+              <input type="url" class="form-control bg-white border mb-2" id="evalLpjLink" placeholder="https://drive.google.com/...">
+              <label class="form-label small text-muted mb-1">Unggah Dokumen PDF LPJ (Maks 10MB):</label>
+              <input type="file" class="form-control bg-white border" id="evalLpjFile" accept="application/pdf">
+            </div>
+          </div>
+          <div class="modal-footer bg-light px-4 py-3 rounded-bottom-4">
+            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" id="btnSaveEvaluasi" class="btn btn-success rounded-pill px-4">Simpan Konfirmasi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: USER -->
+  <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header bg-dark text-white px-4 py-3 rounded-top-4">
+          <h5 class="modal-title fw-bold" id="userModalTitle">Tambah Akun</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="userForm" onsubmit="handleUserSubmit(event)">
+          <div class="modal-body p-4">
+            <input type="hidden" id="userRowIndex">
+            <div class="mb-3"><label class="form-label fw-semibold small">Email</label><input type="email" class="form-control bg-light border-0" id="userEmail" required></div>
+            <div class="mb-3"><label class="form-label fw-semibold small">Password (Kosongkan jika tidak ingin mengubah)</label><input type="password" class="form-control bg-light border-0" id="userPassword" autocomplete="new-password"></div>
+            <div class="mb-3"><label class="form-label fw-semibold small">No. WhatsApp</label><input type="text" class="form-control bg-light border-0" id="userNoWa" required placeholder="081234567890"></div>
+            <div class="mb-3"><label class="form-label fw-semibold small">Role</label><select class="form-select bg-light border-0" id="userRoleSelect" onchange="toggleBidangSelect()"><option value="PJ">PJ</option><option value="Admin">Admin</option></select></div>
+            <div class="mb-3" id="wrapperBidangUser">
+              <label class="form-label fw-semibold small">Bidang</label>
+              <select class="form-select bg-light border-0" id="userBidang">
+                <option value="" disabled selected>Pilih Bidang...</option>
+                <option value="Bid. Pengurus Harian">Bid. Pengurus Harian</option>
+                <option value="Bid. Kurikulum">Bid. Kurikulum</option>
+                <option value="Bid. Tendik">Bid. Tendik</option>
+                <option value="Bid. KMM">Bid. KMM</option>
+                <option value="Bid. Keputrian">Bid. Keputrian</option>
+                <option value="Bid. Penggalang Dana">Bid. Penggalang Dana</option>
+                <option value="Bid. Sarpras">Bid. Sarpras</option>
+                <option value="Bid. Tahfiz">Bid. Tahfiz</option>
+                <option value="Bid. Seni dan Olahraga">Bid. Seni dan Olahraga</option>
+                <option value="Bid. Kemandirian">Bid. Kemandirian</option>
+                <option value="Bid. Bimbingan dan Konseling">Bid. Bimbingan dan Konseling</option>
+                <option value="Bid. ICT">Bid. ICT</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer bg-light px-4 py-3 rounded-bottom-4">
+            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" id="btnSaveUser" class="btn btn-dark rounded-pill px-4">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // ======================================================================
+    // PENGHUBUNG KE BACKEND APPS SCRIPT (frontend di GitHub Pages)
+    // Isi API_URL dengan URL Web App Apps Script yang berakhiran /exec.
+    // Contoh: 'https://script.google.com/macros/s/AKfyc.../exec'
+    // ======================================================================
+    var API_URL = 'https://script.google.com/macros/s/AKfycbyrDCWjIIBqIAh-WtTcsVMd_cAynZl3-69xnLrd-SEx01M4uFWXSYIHYevrU39jOoEpOw/exec';
+
+    (function () {
+      var FUNGSI_API = [
+      'loginUser',
+      'registerUser',
+      'logoutUser',
+      'getStrukturOrg',
+      'saveStrukturOrg',
+      'getProkerData',
+      'saveProker',
+      'saveEvaluasiProker',
+      'deleteProker',
+      'getLpjDownload',
+      'getPjContacts',
+      'getDataDiri',
+      'updateDataDiri',
+      'getAllUsers',
+      'approveUserAccount',
+      'saveUserAccount',
+      'deleteUserAccount'
+      ];
+      function buatRunner(sukses, gagal) {
+        var runner = {
+          withSuccessHandler: function (fn) { return buatRunner(fn, gagal); },
+          withFailureHandler: function (fn) { return buatRunner(sukses, fn); },
+          withUserObject: function () { return runner; }
+        };
+        FUNGSI_API.forEach(function (nama) {
+          runner[nama] = function () {
+            var args = Array.prototype.slice.call(arguments);
+            function kirimGagal(pesan) {
+              if (gagal) gagal(new Error(pesan));
+              else console.error(pesan);
+            }
+            if (!API_URL || API_URL.indexOf('GANTI_DENGAN') === 0) {
+              kirimGagal('API_URL belum diisi. Isi konstanta API_URL di bagian atas index.html dengan URL Web App Apps Script.');
+              return;
+            }
+            fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: nama, args: args })
+            }).then(function (res) {
+              return res.text();
+            }).then(function (teks) {
+              var data;
+              try { data = JSON.parse(teks); }
+              catch (e) { kirimGagal('Balasan server tidak terbaca. Pastikan URL Web App benar dan deployment terbaru.'); return; }
+              if (data && data.ok) { if (sukses) sukses(data.result); }
+              else kirimGagal(data && data.error ? data.error : 'Permintaan gagal.');
+            }).catch(function (err) {
+              kirimGagal('Tidak bisa menghubungi server: ' + (err && err.message ? err.message : err));
+            });
+          };
+        });
+        return runner;
+      }
+      window.google = window.google || {};
+      window.google.script = window.google.script || {};
+      window.google.script.run = buatRunner(null, null);
+    })();
+  </script>
+
+
+  <script>
+    let currentUser = null;
+    let authToken = null;
+    let daftarAkunTerakhir = [];
+
+    function simpanSesi(user, token) {
+      currentUser = user;
+      authToken = token;
+      sessionStorage.setItem('currentUser_ppg', JSON.stringify(user));
+      sessionStorage.setItem('token_ppg', token);
+    }
+
+    function handleBackendError(err) {
+      const pesan = err && err.message ? err.message : String(err);
+      if (/sesi|login kembali/i.test(pesan)) {
+        alert('Sesi berakhir. Silakan login kembali.');
+        handleLogout(true);
+      } else {
+        alert(pesan);
+      }
+    }
+
+    // Hanya URL https dan data:image yang boleh masuk href/src dari data sheet.
+    function safeUrl(url) {
+      const u = String(url || '').trim();
+      if (/^https:\/\//i.test(u) || /^data:image\/(png|jpeg|webp);base64,/i.test(u)) return u;
+      return '';
+    }
+    let allProkers = [];
+    let prokerModal = null;
+    let evaluasiModal = null;
+    let userModal = null;
+    let strukturModal = null;
+    let rawCalendarProkers = [];
+    let allSystemUsers = [];
+    let base64FotoProfil = "";
+
+    const listBidangOrg = [
+      "Bid. Pengurus Harian", "Bid. Kurikulum", "Bid. Tendik", "Bid. KMM",
+      "Bid. Keputrian", "Bid. Penggalang Dana", "Bid. Sarpras", "Bid. Tahfiz",
+      "Bid. Seni dan Olahraga", "Bid. Kemandirian", "Bid. Bimbingan dan Konseling", "Bid. ICT"
+    ];
+
+    google.charts.load('current', {'packages':['corechart']});
+
+    document.addEventListener("DOMContentLoaded", function () {
+      prokerModal = new bootstrap.Modal(document.getElementById('prokerModal'));
+      evaluasiModal = new bootstrap.Modal(document.getElementById('evaluasiModal'));
+      userModal = new bootstrap.Modal(document.getElementById('userModal'));
+      strukturModal = new bootstrap.Modal(document.getElementById('strukturModal'));
+
+      const savedUser = sessionStorage.getItem('currentUser_ppg');
+      const savedToken = sessionStorage.getItem('token_ppg');
+      if (savedUser && savedToken) {
+        currentUser = JSON.parse(savedUser);
+        authToken = savedToken;
+        showApp();
+        loadStrukturData();
+      } else {
+        sessionStorage.removeItem('currentUser_ppg');
+        sessionStorage.removeItem('token_ppg');
+      }
+      calcRabTotal();
+    });
+
+    // Helper: Render tampilan daftar nama (bisa lebih dari 1 nama)
+    function renderNameList(rawText, isDarkBackground = false) {
+      if (!rawText) return '<span class="opacity-50 small">-</span>';
+      // Pisahkan berdasarkan koma atau baris baru
+      const names = String(rawText)
+        .split(/[\n,]+/)
+        .map(n => n.trim())
+        .filter(n => n.length > 0);
+
+      if (names.length === 0) return '<span class="opacity-50 small">-</span>';
+      if (names.length === 1) {
+        return `<div class="fw-semibold small">${escapeHtml(names[0])}</div>`;
+      }
+
+      // Jika lebih dari 1 nama, tampilkan dengan badge rapi
+      let html = '<div class="d-flex flex-column gap-1 mt-1">';
+      names.forEach(name => {
+        if (isDarkBackground) {
+          html += `<span class="badge bg-light text-success text-wrap py-1 px-2 fw-semibold shadow-xs" style="font-size: 0.8rem;">${escapeHtml(name)}</span>`;
+        } else {
+          html += `<span class="badge bg-success-subtle text-success-emphasis text-wrap py-1 px-2 fw-semibold border border-success-subtle shadow-xs" style="font-size: 0.8rem;">${escapeHtml(name)}</span>`;
+        }
+      });
+      html += '</div>';
+      return html;
+    }
+
+    // --- REVISI 3: STRUKTUR ORGANISASI LEBIH DARI 1 NAMA ---
+    let currentStrukturData = {};
+    function loadStrukturData() {
+      if (!authToken) return;
+      google.script.run.withSuccessHandler(function(res) {
+        if(res) {
+          currentStrukturData = res;
+          document.getElementById('lblNamaPembina').innerHTML = renderNameList(res.pembina, true);
+          document.getElementById('lblNamaKetua').innerHTML = renderNameList(res.ketua, false);
+          document.getElementById('lblNamaWakilKetua').innerHTML = renderNameList(res.wakilKetua, false);
+          document.getElementById('lblNamaSekretaris').innerHTML = renderNameList(res.sekretaris, false);
+          document.getElementById('lblNamaBendahara').innerHTML = renderNameList(res.bendahara, false);
+
+          let bidangHtml = '';
+          listBidangOrg.forEach(b => {
+            let namaPejabat = res.bidangMap && res.bidangMap[b] ? res.bidangMap[b] : "";
+            bidangHtml += `
+              <div class="col-md-3 col-6">
+                <div class="org-chart-node py-3 h-100">
+                  <span class="fw-bold small d-block text-success mb-2">${escapeHtml(b)}</span>
+                  ${renderNameList(namaPejabat, false)}
+                </div>
+              </div>
+            `;
+          });
+          const container = document.getElementById('bidangStrukturContainer');
+          if(container) container.innerHTML = bidangHtml;
+        }
+      }).withFailureHandler(handleBackendError).getStrukturOrg(authToken);
+    }
+
+    function openModalEditStruktur() {
+      document.getElementById('editNamaPembina').value = currentStrukturData.pembina || "";
+      document.getElementById('editNamaKetua').value = currentStrukturData.ketua || "";
+      document.getElementById('editNamaWakilKetua').value = currentStrukturData.wakilKetua || "";
+      document.getElementById('editNamaSekretaris').value = currentStrukturData.sekretaris || "";
+      document.getElementById('editNamaBendahara').value = currentStrukturData.bendahara || "";
+
+      let editBidangHtml = '';
+      listBidangOrg.forEach((b) => {
+        let val = currentStrukturData.bidangMap && currentStrukturData.bidangMap[b] ? currentStrukturData.bidangMap[b] : "";
+        editBidangHtml += `
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary mb-1">${escapeHtml(b)}</label>
+            <textarea class="form-control form-control-sm bg-light border-0 edit-bidang-input" data-bidang="${escapeHtml(b)}" rows="2" placeholder="Nama-nama Pejabat / PJ (bisa lebih dari 1, pisahkan dengan koma atau baris baru)">${escapeHtml(val)}</textarea>
+          </div>
+        `;
+      });
+      document.getElementById('editBidangPejabatContainer').innerHTML = editBidangHtml;
+      strukturModal.show();
+    }
+
+    function handleStrukturSubmit(e) {
+      e.preventDefault();
+      let bidangMapPayload = {};
+      document.querySelectorAll('.edit-bidang-input').forEach(input => {
+        let bName = input.getAttribute('data-bidang');
+        bidangMapPayload[bName] = input.value;
+      });
+
+      const payload = {
+        pembina: document.getElementById('editNamaPembina').value,
+        ketua: document.getElementById('editNamaKetua').value,
+        wakilKetua: document.getElementById('editNamaWakilKetua').value,
+        sekretaris: document.getElementById('editNamaSekretaris').value,
+        bendahara: document.getElementById('editNamaBendahara').value,
+        bidangMap: bidangMapPayload
+      };
+
+      google.script.run.withSuccessHandler((msg) => {
+        alert(msg && msg.message ? msg.message : msg);
+        strukturModal.hide();
+        loadStrukturData();
+      }).withFailureHandler(err => handleBackendError(err)).saveStrukturOrg(payload, authToken);
+    }
+
+    // --- NAVIGATION & UI TOGGLES ---
+    function toggleSidebar() {
+      document.getElementById('appSidebar').classList.toggle('show');
+      document.getElementById('sidebarBackdrop').classList.toggle('d-none');
+    }
+
+    function toggleAuthView(view) {
+      const loginAlert = document.getElementById('login-alert');
+      const regAlert = document.getElementById('register-alert');
+      if (loginAlert) loginAlert.classList.add('d-none');
+      if (regAlert) regAlert.classList.add('d-none');
+
+      if (view === 'register') {
+        document.getElementById('login-container').style.display = 'none';
+        document.getElementById('register-container').style.display = 'flex';
+      } else {
+        document.getElementById('register-container').style.display = 'none';
+        document.getElementById('login-container').style.display = 'flex';
+      }
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const email = document.getElementById('regEmail').value;
+      const password = document.getElementById('regPassword').value;
+      const noWa = document.getElementById('regNoWa').value;
+      const bidang = document.getElementById('regBidang').value;
+
+      document.getElementById('btnRegister').disabled = true;
+      google.script.run.withSuccessHandler(function(res) {
+        document.getElementById('btnRegister').disabled = false;
+        const regAlert = document.getElementById('register-alert');
+        if (res.success) {
+          const pesanWA = encodeURIComponent(
+            `Halo Admin PPG Jambi Kota 1,\n\n` +
+            `Saya telah mendaftar akun PJ baru di sistem Tracking Proker:\n` +
+            `📧 Email: ${email}\n` +
+            `📂 Bidang: ${bidang}\n` +
+            `📱 No WA: ${noWa}\n\n` +
+            `Mohon bantuannya untuk persetujuan (Approval) akun saya. Terima kasih!`
+          );
+          regAlert.className = 'alert alert-success py-3 px-3 small rounded-3';
+          regAlert.innerHTML = `
+            <div class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i> ${escapeHtml(res.message)}</div>
+            <div class="mb-2 text-dark">Langkah selanjutnya, silakan hubungi WhatsApp Admin untuk konfirmasi & aktivasi akun:</div>
+            <a href="https://wa.me/6285766859915?text=${pesanWA}" target="_blank" class="btn btn-sm btn-success rounded-pill w-100 fw-semibold mb-2 shadow-sm">
+              <i class="bi bi-whatsapp me-1"></i> Konfirmasi ke WA Admin (6285766859915)
+            </a>
+            <div class="text-center">
+              <a href="#" onclick="toggleAuthView('login')" class="text-success small fw-medium">Lanjut ke Halaman Masuk &rarr;</a>
+            </div>
+          `;
+          regAlert.classList.remove('d-none');
+          document.getElementById('registerForm').reset();
+        } else {
+          regAlert.className = 'alert alert-danger py-2 small';
+          regAlert.textContent = res.message;
+          regAlert.classList.remove('d-none');
+        }
+      }).withFailureHandler(err => {
+        document.getElementById('btnRegister').disabled = false;
+        const regAlert = document.getElementById('register-alert');
+        regAlert.className = 'alert alert-danger py-2 small';
+        regAlert.textContent = err.message;
+        regAlert.classList.remove('d-none');
+      }).registerUser({ email, password, noWa, bidang });
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+
+      document.getElementById('btnLogin').disabled = true;
+      google.script.run.withSuccessHandler(function(res) {
+        document.getElementById('btnLogin').disabled = false;
+        if (res.success) {
+          simpanSesi(res.user, res.token);
+          showApp();
+        } else {
+          const loginAlert = document.getElementById('login-alert');
+          if (res.message && (res.message.toLowerCase().includes('persetujuan') || res.message.toLowerCase().includes('pending'))) {
+            const pesanWA = encodeURIComponent(
+              `Halo Admin PPG Jambi Kota 1,\n\n` +
+              `Saya mencoba login ke aplikasi Tracking Proker, namun akun saya masih berstatus Pending/Menunggu Persetujuan:\n` +
+              `📧 Email: ${email}\n\n` +
+              `Mohon bantuannya untuk persetujuan (Approval) akun saya. Terima kasih!`
+            );
+            loginAlert.className = 'alert alert-warning py-3 px-3 small rounded-3';
+            loginAlert.innerHTML = `
+              <div class="fw-bold mb-1 text-dark"><i class="bi bi-hourglass-split text-warning me-1"></i> Akun Menunggu Persetujuan</div>
+              <div class="mb-2 text-dark">${escapeHtml(res.message)}</div>
+              <a href="https://wa.me/6285766859915?text=${pesanWA}" target="_blank" class="btn btn-sm btn-success rounded-pill w-100 fw-semibold shadow-sm">
+                <i class="bi bi-whatsapp me-1"></i> Hubungi WA Admin (6285766859915)
+              </a>
+            `;
+          } else {
+            loginAlert.className = 'alert alert-danger py-2 small';
+            loginAlert.textContent = res.message;
+          }
+          loginAlert.classList.remove('d-none');
+        }
+      }).withFailureHandler(err => {
+        document.getElementById('btnLogin').disabled = false;
+        const loginAlert = document.getElementById('login-alert');
+        loginAlert.className = 'alert alert-danger py-2 small';
+        loginAlert.textContent = err.message;
+        loginAlert.classList.remove('d-none');
+      }).loginUser(email, password);
+    }
+
+    function handleLogout(sesiBerakhir) {
+      if (authToken && !sesiBerakhir) {
+        google.script.run.logoutUser(authToken);
+      }
+      sessionStorage.removeItem('currentUser_ppg');
+      sessionStorage.removeItem('token_ppg');
+      authToken = null;
+      currentUser = null;
+      document.getElementById('app-container').style.display = 'none';
+      document.getElementById('login-container').style.display = 'flex';
+    }
+
+    function showApp() {
+      document.getElementById('login-container').style.display = 'none';
+      document.getElementById('register-container').style.display = 'none';
+      document.getElementById('app-container').style.display = 'block';
+
+      document.getElementById('userBadgeName').textContent = currentUser.email;
+      document.getElementById('userBadgeRole').textContent = `${currentUser.role} (${currentUser.bidang})`;
+      
+      // Update avatar foto di sidebar
+      updateAvatarDisplay(currentUser.foto);
+
+      if (currentUser.role === 'Admin') {
+        document.getElementById('navUsers').style.display = 'flex';
+        const btnEdit = document.getElementById('btnAdminEditStruktur');
+        if(btnEdit) btnEdit.classList.remove('d-none');
+        // Tampilkan filter bidang untuk Admin di Kalender
+        const wrapperBidang = document.getElementById('wrapperFilterBidang');
+        if(wrapperBidang) wrapperBidang.style.display = 'block';
+      } else {
+        document.getElementById('navUsers').style.display = 'none';
+        const btnEdit = document.getElementById('btnAdminEditStruktur');
+        if(btnEdit) btnEdit.classList.add('d-none');
+        // Sembunyikan filter bidang untuk PJ
+        const wrapperBidang = document.getElementById('wrapperFilterBidang');
+        if(wrapperBidang) wrapperBidang.style.display = 'none';
+      }
+
+      // Inisialisasi opsi filter bidang di kalender
+      const selectBidang = document.getElementById('filterBidang');
+      if (selectBidang && selectBidang.options.length <= 1) {
+        let optHtml = '<option value="">Semua Bidang / Divisi</option>';
+        listBidangOrg.forEach(b => {
+          optHtml += `<option value="${b}">${b}</option>`;
+        });
+        selectBidang.innerHTML = optHtml;
+      }
+
+      // Muat data profil diri agar foto terbaru sinkron
+      muatDataDiri(currentUser.email);
+      switchTab('proker');
+    }
+
+    function updateAvatarDisplay(fotoUrl) {
+      const container = document.getElementById('userInitial');
+      const fotoAman = safeUrl(fotoUrl);
+      if (fotoAman) {
+        container.innerHTML = `<img src="${escapeHtml(fotoAman)}" alt="Avatar">`;
+      } else {
+        container.innerHTML = currentUser ? currentUser.email.charAt(0).toUpperCase() : 'U';
+      }
+    }
+
+    function switchTab(tabName) {
+      ['viewProker', 'viewChart', 'viewStruktur', 'viewProposal', 'viewProfil', 'viewUsers'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.style.display = 'none';
+      });
+      ['navProker', 'navChart', 'navStruktur', 'navProposal', 'navProfil', 'navUsers'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) el.classList.remove('active');
+      });
+
+      if (tabName === 'proker') {
+        document.getElementById('navProker').classList.add('active');
+        document.getElementById('viewProker').style.display = 'block';
+        loadProkerData();
+      } else if (tabName === 'chart') {
+        document.getElementById('navChart').classList.add('active');
+        document.getElementById('viewChart').style.display = 'block';
+        renderEvalChart();
+      } else if (tabName === 'struktur') {
+        document.getElementById('navStruktur').classList.add('active');
+        document.getElementById('viewStruktur').style.display = 'block';
+        loadStrukturData();
+      } else if (tabName === 'proposal') {
+        document.getElementById('navProposal').classList.add('active');
+        document.getElementById('viewProposal').style.display = 'block';
+        calcRabTotal();
+      } else if (tabName === 'profil') {
+        document.getElementById('navProfil').classList.add('active');
+        document.getElementById('viewProfil').style.display = 'block';
+        muatDataDiri(currentUser.email);
+      } else if (tabName === 'users') {
+        document.getElementById('navUsers').classList.add('active');
+        document.getElementById('viewUsers').style.display = 'block';
+        loadUserData();
+      }
+    }
+
+    // --- PROKER & LPJ ---
+    function loadProkerData() {
+      google.script.run.withSuccessHandler(data => {
+        allProkers = data || [];
+        renderProkerTable(allProkers);
+        updateStatistics(allProkers);
+      }).withFailureHandler(err => handleBackendError(err)).getProkerData(authToken);
+    }
+
+    function renderProkerTable(data) {
+      const tbody = document.getElementById('prokerTableBody');
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-4 text-muted">Belum ada data kegiatan.</td></tr>`;
+        return;
+      }
+      let html = '';
+      data.forEach((item, index) => {
+        let evalBadge = item.evaluasi === 'Terlaksana' ? 'bg-success' : (item.evaluasi === 'Tidak Terlaksana' ? 'bg-danger' : 'bg-warning text-dark');
+        let budget = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(item.estimasiBiaya || 0);
+        let lpjDisplay = item.lpj ? `<button type="button" onclick="bukaLpj(${item.rowIndex})" class="btn btn-sm btn-outline-success rounded-pill px-2 py-1" style="font-size: 0.75rem;"><i class="bi bi-box-arrow-up-right me-1"></i> Buka LPJ</button>` : '<span class="text-danger fst-italic">Belum ada LPJ</span>';
+
+        html += `
+          <tr>
+            <td class="ps-3">${index + 1}</td>
+            <td><div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan)}</div></td>
+            <td><span class="badge bg-light text-dark border">${escapeHtml(item.bidang)}</span></td>
+            <td><div>${escapeHtml(item.peserta)}</div><small class="text-muted">${escapeHtml(item.tempat)}</small></td>
+            <td>${escapeHtml(item.sasaran)}</td>
+            <td><small>${escapeHtml(item.bulanPelaksanaan ? item.bulanPelaksanaan.replace('T', ' ') : '-')}</small></td>
+            <td class="fw-semibold text-primary">${budget}</td>
+            <td><span class="badge ${evalBadge}">${escapeHtml(item.evaluasi || 'Belum Terlaksana')}</span></td>
+            <td><small class="text-muted">${escapeHtml(item.hambatan) || '-'}</small></td>
+            <td>${lpjDisplay}</td>
+            <td class="text-end pe-3 no-print text-nowrap">
+              <button class="btn btn-sm btn-success rounded-pill px-2 py-1 me-1" onclick="openModalEvaluasiProker(${item.rowIndex})" title="Konfirmasi Kegiatan, Evaluasi &amp; LPJ"><i class="bi bi-clipboard-check me-1"></i>Konfirmasi</button>
+              <button class="btn btn-sm btn-light text-primary me-1 rounded-3" onclick="openModalEditProker(${item.rowIndex})" title="Edit Rencana"><i class="bi bi-pencil-square"></i></button>
+              <button class="btn btn-sm btn-light text-danger rounded-3" onclick="hapusProker(${item.rowIndex})" title="Hapus"><i class="bi bi-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function updateStatistics(data) {
+      document.getElementById('statTotal').textContent = data.length;
+      document.getElementById('statTerlaksana').textContent = data.filter(d => d.evaluasi === 'Terlaksana').length;
+      document.getElementById('statBelum').textContent = data.filter(d => d.evaluasi !== 'Terlaksana').length;
+      const totalBudget = data.reduce((sum, item) => sum + Number(item.estimasiBiaya || 0), 0);
+      document.getElementById('statBudget').textContent = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(totalBudget);
+    }
+
+    function filterTable() {
+      const keyword = document.getElementById('searchBox').value.toLowerCase();
+      const filtered = allProkers.filter(item =>
+        (item.namaKegiatan && item.namaKegiatan.toLowerCase().includes(keyword)) ||
+        (item.bidang && item.bidang.toLowerCase().includes(keyword)) ||
+        (item.sasaran && item.sasaran.toLowerCase().includes(keyword)) ||
+        (item.evaluasi && item.evaluasi.toLowerCase().includes(keyword))
+      );
+      renderProkerTable(filtered);
+    }
+
+    function openModalTambahProker() {
+      document.getElementById('prokerForm').reset();
+      document.getElementById('rowIndex').value = '';
+      document.getElementById('modalTitle').textContent = 'Tambah Rencana Kegiatan';
+      document.getElementById('prokerStatusHint').style.display = 'block';
+      if(currentUser.role === 'PJ') {
+        document.getElementById('bidang').value = currentUser.bidang;
+      }
+      prokerModal.show();
+    }
+
+    function openModalEditProker(itemOrRowIndex) {
+      const item = (typeof itemOrRowIndex === 'object') ? itemOrRowIndex : allProkers.find(p => p.rowIndex === itemOrRowIndex);
+      if (!item) return;
+      document.getElementById('rowIndex').value = item.rowIndex;
+      document.getElementById('namaKegiatan').value = item.namaKegiatan;
+      document.getElementById('bidang').value = item.bidang;
+      document.getElementById('peserta').value = item.peserta;
+      document.getElementById('tempat').value = item.tempat;
+      document.getElementById('sasaran').value = item.sasaran;
+      document.getElementById('bulanPelaksanaan').value = item.bulanPelaksanaan;
+      document.getElementById('estimasiBiaya').value = item.estimasiBiaya;
+      document.getElementById('keterangan').value = item.keterangan || '';
+      document.getElementById('prokerStatusHint').style.display = 'none';
+      document.getElementById('modalTitle').textContent = 'Edit Rencana Kegiatan';
+      prokerModal.show();
+    }
+
+    async function handleProkerSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveProker');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...`;
+
+      const rowIdx = document.getElementById('rowIndex').value;
+      const itemLama = rowIdx ? (allProkers.find(p => p.rowIndex == rowIdx) || {}) : {};
+      const data = {
+        rowIndex: rowIdx,
+        id: itemLama.id || '',
+        namaKegiatan: document.getElementById('namaKegiatan').value,
+        bidang: document.getElementById('bidang').value,
+        peserta: document.getElementById('peserta').value,
+        tempat: document.getElementById('tempat').value,
+        sasaran: document.getElementById('sasaran').value,
+        bulanPelaksanaan: document.getElementById('bulanPelaksanaan').value,
+        estimasiBiaya: document.getElementById('estimasiBiaya').value,
+        keterangan: document.getElementById('keterangan').value,
+        preserveEvaluasi: Boolean(rowIdx),
+        evaluasi: rowIdx ? undefined : 'Belum Terlaksana'
+      };
+
+      google.script.run.withSuccessHandler((res) => {
+        btn.disabled = false;
+        btn.innerHTML = `Simpan`;
+        prokerModal.hide();
+        loadProkerData();
+        if (document.getElementById('viewChart').style.display !== 'none') {
+          renderEvalChart();
+        }
+      }).withFailureHandler((err) => {
+        btn.disabled = false;
+        btn.innerHTML = `Simpan`;
+        handleBackendError(err);
+      }).saveProker(data, authToken);
+    }
+
+    function openModalEvaluasiProker(rowIndex) {
+      const item = allProkers.find(p => p.rowIndex === rowIndex) || rawCalendarProkers.find(p => p.rowIndex === rowIndex);
+      if (!item) return;
+
+      document.getElementById('evaluasiForm').reset();
+      document.getElementById('evalRowIndex').value = item.rowIndex;
+      document.getElementById('evalNamaKegiatan').textContent = item.namaKegiatan || '-';
+      document.getElementById('evalBidang').textContent = item.bidang || '-';
+      document.getElementById('evalWaktu').textContent = item.bulanPelaksanaan ? item.bulanPelaksanaan.replace('T', ' ') : '-';
+
+      const currentEval = (item.evaluasi === 'Belum' || !item.evaluasi) ? 'Belum Terlaksana' : item.evaluasi;
+      document.getElementById('evalStatus').value = currentEval;
+      document.getElementById('evalHambatan').value = item.hambatan || '';
+      document.getElementById('evalLpjLink').value = item.lpj || '';
+      document.getElementById('evalLpjFile').value = '';
+      evaluasiModal.show();
+    }
+
+    async function handleEvaluasiSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSaveEvaluasi');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...`;
+
+      const fileInput = document.getElementById('evalLpjFile');
+      let pdfPayload = null;
+
+      if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        try {
+          const base64Data = await readFileAsBase64(file);
+          pdfPayload = {
+            bytes: base64Data.split(',')[1],
+            mimeType: file.type || 'application/pdf',
+            name: file.name
+          };
+        } catch (err) {
+          console.error("Gagal membaca file PDF:", err);
+        }
+      }
+
+      const itemEval = allProkers.find(p => p.rowIndex == document.getElementById('evalRowIndex').value) ||
+        rawCalendarProkers.find(p => p.rowIndex == document.getElementById('evalRowIndex').value) || {};
+      const data = {
+        rowIndex: document.getElementById('evalRowIndex').value,
+        id: itemEval.id || '',
+        evaluasi: document.getElementById('evalStatus').value,
+        hambatan: document.getElementById('evalHambatan').value,
+        lpjInput: document.getElementById('evalLpjLink').value,
+        pdfFile: pdfPayload
+      };
+
+      google.script.run.withSuccessHandler(() => {
+        btn.disabled = false;
+        btn.innerHTML = `Simpan Konfirmasi`;
+        evaluasiModal.hide();
+        loadProkerData();
+        if (document.getElementById('viewChart').style.display !== 'none') {
+          renderEvalChart();
+        }
+      }).withFailureHandler((err) => {
+        btn.disabled = false;
+        btn.innerHTML = `Simpan Konfirmasi`;
+        handleBackendError(err);
+      }).saveEvaluasiProker(data, authToken);
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function hapusProker(r) {
+      const item = allProkers.find(p => p.rowIndex === r) ||
+        rawCalendarProkers.find(p => p.rowIndex === r) || {};
+      if(confirm('Hapus kegiatan ini?')) {
+        google.script.run.withSuccessHandler(() => loadProkerData())
+          .withFailureHandler(err => handleBackendError(err))
+          .deleteProker(r, authToken, item.id || '');
+      }
+    }
+
+    function bukaLpj(rowIndex) {
+      const item = allProkers.find(p => p.rowIndex === rowIndex) ||
+        rawCalendarProkers.find(p => p.rowIndex === rowIndex) || {};
+      google.script.run.withSuccessHandler(res => {
+        if (res.url) { window.open(safeUrl(res.url), '_blank'); return; }
+        const bin = atob(res.base64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const blobUrl = URL.createObjectURL(new Blob([arr], { type: res.mimeType || 'application/pdf' }));
+        window.open(blobUrl, '_blank');
+      }).withFailureHandler(handleBackendError).getLpjDownload(authToken, rowIndex, item.id || '');
+    }
+
+    // --- REVISI 1: HELPER EKSTRAK TAHUN DAN BULAN (ROBUST) ---
+    function extractYearMonth(dateStr) {
+      if (!dateStr) return { year: '', month: '' };
+      const str = String(dateStr).trim();
+
+      // Cek pola YYYY-MM
+      let m = str.match(/(\d{4})[-/](\d{1,2})/);
+      if (m) {
+        return { year: m[1], month: String(m[2]).padStart(2, '0') };
+      }
+
+      // Cek pola DD-MM-YYYY atau DD/MM/YYYY
+      m = str.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (m) {
+        return { year: m[3], month: String(m[2]).padStart(2, '0') };
+      }
+
+      // Fallback Date object
+      let d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        return {
+          year: String(d.getFullYear()),
+          month: String(d.getMonth() + 1).padStart(2, '0')
+        };
+      }
+      return { year: '', month: '' };
+    }
+
+    function renderEvalChart() {
+      google.script.run.withSuccessHandler(function(prokersData) {
+        rawCalendarProkers = prokersData || [];
+        allProkers = rawCalendarProkers;
+        // Dapatkan kontak PJ yang aman (berlaku untuk Admin maupun PJ)
+        google.script.run.withSuccessHandler(function(contacts) {
+          allSystemUsers = contacts || [];
+          applyCalendarFilter();
+          drawCharts();
+        }).withFailureHandler(function() {
+          applyCalendarFilter();
+          drawCharts();
+        }).getPjContacts(authToken);
+      }).getProkerData(authToken);
+    }
+
+    // REVISI 1: FILTER BULAN, TAHUN, DAN BIDANG (KHUSUS ADMIN)
+    function applyCalendarFilter() {
+      const tbody = document.getElementById('calendarTableBody');
+      const badge = document.getElementById('calendarUserBadge');
+      if(badge) badge.textContent = currentUser.role === 'Admin' ? 'Semua Divisi (Admin)' : currentUser.bidang;
+
+      const dataSource = (rawCalendarProkers && rawCalendarProkers.length > 0) ? rawCalendarProkers : allProkers;
+
+      const fBulan = document.getElementById('filterBulan').value;
+      const fTahun = document.getElementById('filterTahun').value;
+      const fBidang = document.getElementById('filterBidang') ? document.getElementById('filterBidang').value : '';
+
+      let filtered = dataSource;
+      if (fBulan || fTahun || fBidang) {
+        filtered = dataSource.filter(item => {
+          let matchBulan = true;
+          let matchTahun = true;
+          let matchBidang = true;
+
+          if (fBulan || fTahun) {
+            if (!item.bulanPelaksanaan) return false;
+            const ym = extractYearMonth(item.bulanPelaksanaan);
+            if (fBulan) matchBulan = (ym.month === fBulan);
+            if (fTahun) matchTahun = (ym.year === fTahun);
+          }
+
+          if (fBidang) {
+            matchBidang = item.bidang && (item.bidang.trim().toLowerCase() === fBidang.trim().toLowerCase());
+          }
+
+          return matchBulan && matchTahun && matchBidang;
+        });
+      }
+
+      if (!filtered || filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-calendar-x fs-4 d-block mb-1"></i>Tidak ada kegiatan pada kriteria filter yang dipilih.</td></tr>`;
+        return;
+      }
+
+      const isUserAdmin = currentUser && currentUser.role === 'Admin';
+
+      let html = '';
+      filtered.forEach(item => {
+        const pjUser = allSystemUsers.find(u => u.bidang && item.bidang && u.bidang.toLowerCase() === item.bidang.toLowerCase());
+        const noWa = pjUser && pjUser.noWa ? pjUser.noWa : '';
+        let evalBadge = item.evaluasi === 'Terlaksana' ? 'bg-success' : (item.evaluasi === 'Tidak Terlaksana' ? 'bg-danger' : 'bg-warning text-dark');
+        let waktuFormatted = item.bulanPelaksanaan ? item.bulanPelaksanaan.replace('T', ' ') : '-';
+
+        // REVISI 2: HAK AKSES KIRIM WA (PJ HANYA BISA KIRIM WA BIDANGNYA SENDIRI)
+        const isSameBidang = currentUser && currentUser.bidang && item.bidang &&
+          (currentUser.bidang.trim().toLowerCase() === item.bidang.trim().toLowerCase());
+
+        let waButton = '';
+        if (!isUserAdmin && !isSameBidang) {
+          // Jika bukan admin dan bukan bidangnya, kunci tombol WA
+          waButton = `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;" title="Hanya PJ bidang terkait yang berwenang mengirim pesan"><i class="bi bi-lock me-1"></i>Hanya PJ ${escapeHtml(item.bidang)}</span>`;
+        } else if (!noWa) {
+          waButton = `<span class="text-muted small fst-italic">No WA belum diatur</span>`;
+        } else {
+          const cleanWa = noWa.replace(/\D/g, '');
+          const salam = isUserAdmin ? `Halo PJ ${item.bidang}` : `Halo Rekan Tim ${item.bidang}`;
+          const pesanWA = encodeURIComponent(
+            `${salam},\n\n` +
+            `Pengingat Program Kerja PPG Jambi Kota 1:\n` +
+            `📌 *${item.namaKegiatan}*\n` +
+            `⏰ Waktu: ${waktuFormatted}\n` +
+            `📍 Tempat: ${item.tempat}\n` +
+            `🎯 Sasaran: ${item.sasaran}\n` +
+            `📊 Status: ${item.evaluasi}\n\n` +
+            `Mohon dipersiapkan dan dipantau pelaksanaannya. Terima kasih!`
+          );
+          waButton = `<button type="button" onclick="window.open('https://wa.me/${cleanWa}?text=${pesanWA}', '_blank')" class="btn btn-sm btn-success rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.75rem;"><i class="bi bi-whatsapp me-1"></i> Ingatkan</button>`;
+        }
+
+        let konfirmasiButton = '';
+        if (!isUserAdmin && !isSameBidang) {
+          konfirmasiButton = `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;"><i class="bi bi-lock me-1"></i>Hanya PJ ${escapeHtml(item.bidang)}</span>`;
+        } else {
+          konfirmasiButton = `<button type="button" onclick="openModalEvaluasiProker(${item.rowIndex})" class="btn btn-sm btn-outline-success rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.75rem;"><i class="bi bi-clipboard-check me-1"></i> Konfirmasi / LPJ</button>`;
+        }
+
+        html += `
+          <tr>
+            <td class="ps-3 fw-bold text-success"><i class="bi bi-calendar-check me-1"></i>${escapeHtml(waktuFormatted)}</td>
+            <td><div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan)}</div><div class="text-muted" style="font-size: 0.7rem;">ID: ${item.id}</div></td>
+            <td><span class="badge bg-light text-dark border">${escapeHtml(item.bidang)}</span></td>
+            <td><small><strong>Tempat:</strong> ${escapeHtml(item.tempat)} | <strong>Sasaran:</strong> ${escapeHtml(item.sasaran)}</small></td>
+            <td><span class="badge ${evalBadge}">${escapeHtml(item.evaluasi || 'Belum Terlaksana')}</span></td>
+            <td class="text-center">${waButton}</td>
+            <td class="text-center text-nowrap">${konfirmasiButton}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function resetCalendarFilter() {
+      document.getElementById('filterBulan').value = '';
+      document.getElementById('filterTahun').value = '';
+      if (document.getElementById('filterBidang')) {
+        document.getElementById('filterBidang').value = '';
+      }
+      applyCalendarFilter();
+    }
+
+    function drawCharts() {
+      const dataForCharts = (rawCalendarProkers && rawCalendarProkers.length > 0) ? rawCalendarProkers : allProkers;
+      const terlaksana = dataForCharts.filter(d => d.evaluasi && d.evaluasi.toLowerCase() === 'terlaksana').length;
+      const tidakTerlaksana = dataForCharts.filter(d => d.evaluasi && d.evaluasi.toLowerCase() === 'tidak terlaksana').length;
+      const belum = dataForCharts.filter(d => (!d.evaluasi || (d.evaluasi.toLowerCase() !== 'terlaksana' && d.evaluasi.toLowerCase() !== 'tidak terlaksana'))).length;
+
+      const chartData1 = google.visualization.arrayToDataTable([
+        ['Status', 'Jumlah'],
+        ['Terlaksana', terlaksana],
+        ['Tidak Terlaksana', tidakTerlaksana],
+        ['Belum / Berjalan', belum]
+      ]);
+
+      const options1 = {
+        title: currentUser.role === 'Admin' ? 'Status Pelaksanaan Kegiatan (Keseluruhan)' : `Status Pelaksanaan (${currentUser.bidang})`,
+        pieHole: 0.4,
+        colors: ['#198754', '#dc3545', '#ffc107'],
+        legend: { position: 'bottom', textStyle: { fontSize: 13 } },
+        chartArea: { width: '90%', height: '75%' }
+      };
+
+      const chartEl1 = document.getElementById('evalChart');
+      if (chartEl1) {
+        const chart1 = new google.visualization.PieChart(chartEl1);
+        chart1.draw(chartData1, options1);
+      }
+
+      // Chart Gabungan per Bidang
+      const bidangMap = {};
+      dataForCharts.forEach(item => {
+        const b = item.bidang || 'Lainnya';
+        if (!bidangMap[b]) {
+          bidangMap[b] = { Terlaksana: 0, 'Tidak Terlaksana': 0, Belum: 0 };
+        }
+        const ev = item.evaluasi ? item.evaluasi.toLowerCase() : 'belum';
+        if (ev === 'terlaksana') bidangMap[b].Terlaksana++;
+        else if (ev === 'tidak terlaksana') bidangMap[b]['Tidak Terlaksana']++;
+        else bidangMap[b].Belum++;
+      });
+
+      const arrayForTable = [['Bidang', 'Terlaksana', 'Tidak Terlaksana', 'Belum / Berjalan']];
+      for (const [bidangName, stats] of Object.entries(bidangMap)) {
+        arrayForTable.push([bidangName, stats.Terlaksana, stats['Tidak Terlaksana'], stats.Belum]);
+      }
+
+      const chartData2 = google.visualization.arrayToDataTable(arrayForTable);
+      const options2 = {
+        title: 'Ketercapaian Program Kerja Gabungan per Bidang',
+        colors: ['#198754', '#dc3545', '#ffc107'],
+        legend: { position: 'top', textStyle: { fontSize: 12 } },
+        bar: { groupWidth: '70%' },
+        isStacked: false,
+        chartArea: { width: '80%', height: '65%' },
+        hAxis: { slantedText: true, slantedTextAngle: 30 }
+      };
+
+      const chartEl2 = document.getElementById('evalChartBidang');
+      if (chartEl2) {
+        const chart2 = new google.visualization.ColumnChart(chartEl2);
+        chart2.draw(chartData2, options2);
+      }
+    }
+
+    // --- REVISI 4: PROPOSAL MAKER & PERHITUNGAN RAB BY SYSTEM ---
+    function addAcaraRow(waktu = '', nama = '', ket = '') {
+      const container = document.getElementById('acaraContainer');
+      if(!container) return;
+      const div = document.createElement('div');
+      div.className = 'row g-2 mb-2 acara-row align-items-center bg-light p-2 rounded-3';
+      div.innerHTML = `
+        <div class="col-md-3"><input type="text" class="form-control form-control-sm bg-white border ac-waktu" value="${escapeHtml(waktu)}" oninput="updateProposalPreview()"></div>
+        <div class="col-md-4"><input type="text" class="form-control form-control-sm bg-white border ac-nama" value="${escapeHtml(nama)}" oninput="updateProposalPreview()"></div>
+        <div class="col-md-4"><input type="text" class="form-control form-control-sm bg-white border ac-ket" value="${escapeHtml(ket)}" oninput="updateProposalPreview()"></div>
+        <div class="col-md-1 text-end"><button class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.row').remove(); updateProposalPreview();"><i class="bi bi-trash"></i></button></div>
+      `;
+      container.appendChild(div);
+      updateProposalPreview();
+    }
+
+    function addPanitiaRow(nama = '', jabatan = 'Seksi Acara') {
+      const container = document.getElementById('panitiaContainer');
+      if(!container) return;
+      const div = document.createElement('div');
+      div.className = 'row g-2 mb-2 panitia-row align-items-center bg-light p-2 rounded-3';
+      div.innerHTML = `
+        <div class="col-md-6"><input type="text" class="form-control form-control-sm bg-white border pan-nama" value="${escapeHtml(nama)}" oninput="updateProposalPreview()"></div>
+        <div class="col-md-5">
+          <select class="form-select form-select-sm bg-white border pan-jabatan" onchange="updateProposalPreview()">
+            <option value="Pembina" ${jabatan==='Pembina'?'selected':''}>Pembina</option>
+            <option value="Ketua Pelaksana" ${jabatan==='Ketua Pelaksana'?'selected':''}>Ketua Pelaksana</option>
+            <option value="Wakil Ketua" ${jabatan==='Wakil Ketua'?'selected':''}>Wakil Ketua</option>
+            <option value="Sekretaris" ${jabatan==='Sekretaris'?'selected':''}>Sekretaris</option>
+            <option value="Bendahara" ${jabatan==='Bendahara'?'selected':''}>Bendahara</option>
+            <option value="Seksi Acara" ${jabatan==='Seksi Acara'?'selected':''}>Seksi Acara</option>
+            <option value="Seksi Konsumsi" ${jabatan==='Seksi Konsumsi'?'selected':''}>Seksi Konsumsi</option>
+            <option value="Seksi Peralatan & Logistik" ${jabatan==='Seksi Peralatan & Logistik'?'selected':''}>Seksi Peralatan & Logistik</option>
+          </select>
+        </div>
+        <div class="col-md-1 text-end"><button class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.row').remove(); updateProposalPreview();"><i class="bi bi-trash"></i></button></div>
+      `;
+      container.appendChild(div);
+      updateProposalPreview();
+    }
+
+    // REVISI 4: Form Input RAB dengan Kolom Qty, Harga Satuan, dan Subtotal Auto
+    function addRabRow(nama = '', ket = '', qty = 1, harga = 0) {
+      const container = document.getElementById('rabContainer');
+      if(!container) return;
+      const div = document.createElement('div');
+      div.className = 'row g-2 mb-2 rab-row align-items-center bg-light p-2 rounded-3';
+      const initialSubtotal = (parseFloat(qty) || 0) * (parseFloat(harga) || 0);
+      const subFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(initialSubtotal);
+
+      div.innerHTML = `
+        <div class="col-md-3"><input type="text" class="form-control form-control-sm bg-white border rab-nama" value="${escapeHtml(nama)}" placeholder="Nama Item" oninput="updateProposalPreview()"></div>
+        <div class="col-md-3"><input type="text" class="form-control form-control-sm bg-white border rab-ket" value="${escapeHtml(ket)}" placeholder="Keterangan" oninput="updateProposalPreview()"></div>
+        <div class="col-md-1"><input type="number" class="form-control form-control-sm bg-white border rab-qty text-center" value="${qty}" min="1" oninput="calculateRabRow(this)"></div>
+        <div class="col-md-2"><input type="number" class="form-control form-control-sm bg-white border rab-harga" value="${harga}" min="0" placeholder="Harga Satuan" oninput="calculateRabRow(this)"></div>
+        <div class="col-md-2"><input type="text" class="form-control form-control-sm bg-white border text-end fw-semibold text-success rab-subtotal" readonly value="${subFormatted}"></div>
+        <div class="col-md-1 text-end"><button class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.row').remove(); calcRabTotal();"><i class="bi bi-trash"></i></button></div>
+      `;
+      container.appendChild(div);
+      calcRabTotal();
+    }
+
+    // REVISI 4: Perhitungan Real-Time Otomatis Ketika Nilai / Jumlah Diketik
+    function calculateRabRow(inputEl) {
+      const row = inputEl.closest('.rab-row');
+      if (!row) return;
+      const qty = parseFloat(row.querySelector('.rab-qty').value) || 0;
+      const harga = parseFloat(row.querySelector('.rab-harga').value) || 0;
+      const subtotal = qty * harga;
+
+      const subInput = row.querySelector('.rab-subtotal');
+      if (subInput) {
+        subInput.value = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(subtotal);
+      }
+
+      // Hitung ulang akumulasi keseluruhan
+      calcRabTotal();
+    }
+
+    function calcRabTotal() {
+      let total = 0;
+      document.querySelectorAll('.rab-row').forEach(row => {
+        const qty = parseFloat(row.querySelector('.rab-qty').value) || 0;
+        const harga = parseFloat(row.querySelector('.rab-harga').value) || 0;
+        const subtotal = qty * harga;
+        total += subtotal;
+
+        // Pastikan field readonly subtotal terupdate
+        const subInput = row.querySelector('.rab-subtotal');
+        if (subInput) {
+          subInput.value = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(subtotal);
+        }
+      });
+
+      const danaAwal = parseFloat(document.getElementById('propDanaAwal').value) || 0;
+      const kekurangan = Math.max(0, total - danaAwal);
+
+      const totalFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(total);
+      const kekuranganFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(kekurangan);
+      const danaAwalFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(danaAwal);
+
+      // Update ringkasan di form input
+      const elFormTotal = document.getElementById('formRabGrandTotal');
+      if(elFormTotal) elFormTotal.textContent = totalFormatted;
+
+      const elFormKekurangan = document.getElementById('formRabKekurangan');
+      if(elFormKekurangan) elFormKekurangan.textContent = kekuranganFormatted;
+
+      // Update di area pratinjau proposal
+      const elTotal = document.getElementById('prevRabTotal');
+      if(elTotal) elTotal.textContent = totalFormatted;
+
+      const elDanaMasuk = document.getElementById('prevDanaMasuk');
+      if(elDanaMasuk) elDanaMasuk.textContent = danaAwalFormatted;
+
+      const elKekurangan = document.getElementById('prevKekuranganDana');
+      if(elKekurangan) elKekurangan.textContent = kekuranganFormatted;
+
+      updateProposalPreview();
+    }
+
+    function updateProposalPreview() {
+      const elNama = document.getElementById('propNama');
+      if(!elNama) return;
+
+      document.getElementById('prevTitle').textContent = `PROPOSAL KEGIATAN ${elNama.value.toUpperCase()}`;
+      document.getElementById('prevTema').textContent = `TEMA: "${document.getElementById('propTema').value}"`;
+      document.getElementById('prevLatarBelakang').textContent = document.getElementById('propLatarBelakang').value;
+
+      let dasarHtml = '';
+      document.getElementById('propDasar').value.split('\n').forEach(line => {
+        if(line.trim()) dasarHtml += `<li>${escapeHtml(line.replace(/^\d+\.\s*/, ''))}</li>`;
+      });
+      document.getElementById('prevDasarList').innerHTML = dasarHtml;
+
+      document.getElementById('prevTujuanUmum').textContent = document.getElementById('propTujuanUmum').value;
+
+      let tujuHtml = '';
+      document.getElementById('propTujuanKhusus').value.split('\n').forEach(line => {
+        if(line.trim()) tujuHtml += `<li>${escapeHtml(line.replace(/^\d+\.\s*/, ''))}</li>`;
+      });
+      document.getElementById('prevTujuanKhususList').innerHTML = tujuHtml;
+
+      document.getElementById('prevTanggal').textContent = document.getElementById('propTanggal').value;
+      document.getElementById('prevWaktu').textContent = document.getElementById('propWaktu').value;
+      document.getElementById('prevTempat').textContent = document.getElementById('propTempat').value;
+      document.getElementById('prevPeserta').textContent = document.getElementById('propPeserta').value;
+
+      // Acara List
+      let acaraHtml = '';
+      document.querySelectorAll('.acara-row').forEach(row => {
+        const waktu = row.querySelector('.ac-waktu').value;
+        const nama = row.querySelector('.ac-nama').value;
+        const ket = row.querySelector('.ac-ket').value;
+        acaraHtml += `<tr><td>${escapeHtml(waktu)}</td><td><strong>${escapeHtml(nama)}</strong></td><td>${escapeHtml(ket)}</td></tr>`;
+      });
+      document.getElementById('prevAcaraBody').innerHTML = acaraHtml || `<tr><td colspan="3" class="text-center text-muted">Belum ada susunan acara.</td></tr>`;
+
+      // Panitia List
+      let panitiaHtml = '';
+      document.querySelectorAll('.panitia-row').forEach(row => {
+        const jabatan = row.querySelector('.pan-jabatan').value;
+        const nama = row.querySelector('.pan-nama').value;
+        panitiaHtml += `<li><strong>${escapeHtml(jabatan)}:</strong> ${escapeHtml(nama)}</li>`;
+      });
+      document.getElementById('prevPanitiaList').innerHTML = panitiaHtml || `<li>Belum ada panitia.</li>`;
+
+      // REVISI 4: Tabel RAB Pratinjau Proposal dengan Qty, Harga Satuan, dan Subtotal Lengkap
+      let rabHtml = '';
+      let no = 1;
+      document.querySelectorAll('.rab-row').forEach(row => {
+        const nama = row.querySelector('.rab-nama').value;
+        const ket = row.querySelector('.rab-ket').value;
+        const qty = parseFloat(row.querySelector('.rab-qty').value) || 0;
+        const harga = parseFloat(row.querySelector('.rab-harga').value) || 0;
+        const subtotal = qty * harga;
+
+        let formattedHarga = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(harga);
+        let formattedSub = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(subtotal);
+
+        rabHtml += `
+          <tr>
+            <td>${no++}</td>
+            <td><strong>${escapeHtml(nama)}</strong></td>
+            <td>${escapeHtml(ket)}</td>
+            <td class="text-center">${qty}</td>
+            <td class="text-end">${formattedHarga}</td>
+            <td class="text-end fw-semibold text-dark">${formattedSub}</td>
+          </tr>
+        `;
+      });
+      document.getElementById('prevRabBody').innerHTML = rabHtml || `<tr><td colspan="6" class="text-center text-muted">Belum ada rincian anggaran.</td></tr>`;
+
+      document.getElementById('prevSignPembina').textContent = document.getElementById('propPembina').value;
+      document.getElementById('prevSignKetua').textContent = document.getElementById('propKetua').value;
+      document.getElementById('prevSignKotaTanggal').textContent = document.getElementById('propKotaTanggal').value;
+    }
+
+    // --- FITUR EKSPOR / IMPOR EXCEL & CSV ---
+    function exportToExcel() {
+      if (!allProkers || allProkers.length === 0) {
+        alert('Tidak ada data kegiatan untuk diekspor!');
+        return;
+      }
+      let csvContent = "\uFEFF"; // Byte Order Mark untuk UTF-8
+      csvContent += "ID,Nama Kegiatan,Bidang,Peserta,Tempat,Sasaran,Waktu Pelaksanaan,Estimasi Biaya,Keterangan,Evaluasi,Hambatan,LPJ\n";
+
+      allProkers.forEach(p => {
+        const row = [
+          `"${p.id || ''}"`,
+          `"${(p.namaKegiatan || '').replace(/"/g, '""')}"`,
+          `"${(p.bidang || '').replace(/"/g, '""')}"`,
+          `"${(p.peserta || '').replace(/"/g, '""')}"`,
+          `"${(p.tempat || '').replace(/"/g, '""')}"`,
+          `"${(p.sasaran || '').replace(/"/g, '""')}"`,
+          `"${p.bulanPelaksanaan || ''}"`,
+          p.estimasiBiaya || 0,
+          `"${(p.keterangan || '').replace(/"/g, '""')}"`,
+          `"${p.evaluasi || ''}"`,
+          `"${(p.hambatan || '').replace(/"/g, '""')}"`,
+          `"${(p.lpj || '').replace(/"/g, '""')}"`
+        ];
+        csvContent += row.join(",") + "\n";
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", `Proker_PPG_Jambi_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function handleImportExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = e.target.result;
+        const lines = text.split('\n').filter(l => l.trim() !== '');
+        if (lines.length <= 1) {
+          alert('File CSV kosong atau tidak memiliki baris data.');
+          return;
+        }
+
+        let importCount = 0;
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+          if (cols.length >= 2 && cols[1]) {
+            const payload = {
+              rowIndex: '',
+              namaKegiatan: cols[1],
+              bidang: cols[2] || currentUser.bidang,
+              peserta: cols[3] || '',
+              tempat: cols[4] || '',
+              sasaran: cols[5] || '',
+              bulanPelaksanaan: cols[6] || '',
+              estimasiBiaya: cols[7] || 0,
+              keterangan: cols[8] || '',
+              evaluasi: cols[9] || 'Belum Terlaksana',
+              hambatan: cols[10] || '',
+              lpjInput: cols[11] || ''
+            };
+            google.script.run.saveProker(payload, authToken);
+            importCount++;
+          }
+        }
+        alert(`Berhasil memproses impor ${importCount} program kerja! Data sedang dimuat.`);
+        setTimeout(() => loadProkerData(), 1500);
+      };
+      reader.readAsText(file);
+    }
+
+    function exportToPDF() {
+      window.print();
+    }
+
+    // --- REVISI 2: PROFIL PENGGUNA & FOTO (LANGSUNG MUNCUL SETELAH SIMPAN) ---
+    function muatDataDiri(email) {
+      google.script.run.withSuccessHandler(data => {
+        if(data) {
+          document.getElementById('input-nama').value = data.nama || '';
+          document.getElementById('input-jabatan').value = data.jabatan || 'PJ Bidang';
+          document.getElementById('input-telepon').value = data.telepon || '';
+          if (data.foto && data.foto.trim() !== '') {
+            document.getElementById('profile-img').src = safeUrl(data.foto);
+            base64FotoProfil = data.foto;
+            updateAvatarDisplay(data.foto);
+          }
+        }
+      }).withFailureHandler(handleBackendError).getDataDiri(authToken);
+    }
+
+    function previewFoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+        alert('Format foto harus JPG, PNG, atau WebP.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maks = 512;
+          const skala = Math.min(1, maks / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * skala);
+          canvas.height = Math.round(img.height * skala);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          base64FotoProfil = canvas.toDataURL('image/jpeg', 0.85);
+          document.getElementById('profile-img').src = base64FotoProfil;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function simpanDataDiri(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSimpanProfil');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...`;
+
+      const data = {
+        email: currentUser.email,
+        nama: document.getElementById('input-nama').value,
+        jabatan: document.getElementById('input-jabatan').value,
+        telepon: document.getElementById('input-telepon').value,
+        foto: base64FotoProfil.startsWith('data:image') ? base64FotoProfil : '',
+        existingFoto: base64FotoProfil
+      };
+
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false;
+        btn.innerHTML = `Simpan Perubahan`;
+        alert(res.message);
+
+        // REVISI 2: Update foto profil langsung di form dan avatar sidebar
+        if (res.fotoUrl) {
+          document.getElementById('profile-img').src = safeUrl(res.fotoUrl);
+          base64FotoProfil = res.fotoUrl;
+          currentUser.foto = res.fotoUrl;
+          sessionStorage.setItem('currentUser_ppg', JSON.stringify(currentUser));
+          updateAvatarDisplay(res.fotoUrl);
+        }
+        muatDataDiri(currentUser.email);
+      }).withFailureHandler(err => {
+        btn.disabled = false;
+        btn.innerHTML = `Simpan Perubahan`;
+        handleBackendError(err);
+      }).updateDataDiri(data, authToken);
+    }
+
+    // --- KELOLA AKUN (ADMIN ONLY) ---
+    function loadUserData() {
+      google.script.run.withSuccessHandler(data => {
+        daftarAkunTerakhir = data || [];
+        const tbody = document.getElementById('userTableBody');
+        if (!data || data.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted">Belum ada akun.</td></tr>`;
+          return;
+        }
+        let html = '';
+        data.forEach((item, index) => {
+          let statusBadge = item.status === 'Pending' ? '<span class="badge bg-warning text-dark">Pending</span>' : '<span class="badge bg-success">Aktif</span>';
+          let approvalBtn = item.status === 'Pending'
+            ? `<button class="btn btn-sm btn-success me-1 rounded-pill px-3" onclick="changeApproval(${index}, 'Aktif')">Approve</button>`
+            : `<button class="btn btn-sm btn-outline-warning me-1 rounded-pill px-3" onclick="changeApproval(${index}, 'Pending')">Set Pending</button>`;
+
+          let fotoThumb = safeUrl(item.foto) ? `<img src="${escapeHtml(safeUrl(item.foto))}" class="rounded-circle border" style="width: 32px; height: 32px; object-fit: cover;">` : `<div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center small fw-bold" style="width: 32px; height: 32px;">${item.email.charAt(0).toUpperCase()}</div>`;
+
+          html += `
+            <tr>
+              <td class="ps-3">${index + 1}</td>
+              <td>${fotoThumb}</td>
+              <td class="fw-bold">${escapeHtml(item.email)}</td>
+              <td><code>${escapeHtml(item.noWa) || '-'}</code></td>
+              <td>${escapeHtml(item.role)}</td>
+              <td>${escapeHtml(item.bidang)}</td>
+              <td>${statusBadge}</td>
+              <td class="text-end pe-3">
+                ${approvalBtn}
+                <button class="btn btn-sm btn-light text-danger rounded-3" onclick="hapusUser(${index})"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = html;
+      }).withFailureHandler(err => handleBackendError(err)).getAllUsers(authToken);
+    }
+
+    function changeApproval(idx, st) {
+      const akun = daftarAkunTerakhir[idx] || {};
+      google.script.run.withSuccessHandler(() => loadUserData())
+        .withFailureHandler(err => handleBackendError(err))
+        .approveUserAccount(akun.rowIndex, authToken, st, akun.email);
+    }
+
+    function openModalTambahUser() {
+      document.getElementById('userForm').reset();
+      document.getElementById('userRowIndex').value = '';
+      userModal.show();
+    }
+
+    function toggleBidangSelect() {
+      document.getElementById('wrapperBidangUser').style.display =
+        document.getElementById('userRoleSelect').value === 'Admin' ? 'none' : 'block';
+    }
+
+    function handleUserSubmit(e) {
+      e.preventDefault();
+      const role = document.getElementById('userRoleSelect').value;
+      const data = {
+        rowIndex: document.getElementById('userRowIndex').value,
+        email: document.getElementById('userEmail').value,
+        password: document.getElementById('userPassword').value,
+        noWa: document.getElementById('userNoWa').value,
+        role: role,
+        bidang: role === 'Admin' ? 'All' : document.getElementById('userBidang').value
+      };
+      google.script.run.withSuccessHandler(() => {
+        userModal.hide();
+        loadUserData();
+      }).withFailureHandler(err => handleBackendError(err)).saveUserAccount(data, authToken);
+    }
+
+    function hapusUser(idx) {
+      const akun = daftarAkunTerakhir[idx] || {};
+      if(confirm('Hapus akun ini?')) {
+        google.script.run.withSuccessHandler(() => loadUserData())
+          .withFailureHandler(err => handleBackendError(err))
+          .deleteUserAccount(akun.rowIndex, authToken, akun.email);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
