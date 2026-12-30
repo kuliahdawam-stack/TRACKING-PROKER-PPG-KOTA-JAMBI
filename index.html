@@ -80,8 +80,9 @@
         </div>
         <div class="mb-4">
           <label class="form-label small fw-semibold text-secondary">Password</label>
-          <input type="password" id="loginPassword" class="form-control form-control-lg bg-light border-0 fs-6" required>
+          <div class="input-group"><input type="password" id="loginPassword" class="form-control form-control-lg bg-light border-0 fs-6" required autocomplete="current-password"><button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="toggleLihatPassword('loginPassword', this)" title="Tampilkan/sembunyikan password" aria-label="Tampilkan atau sembunyikan password"><i class="bi bi-eye"></i></button></div>
         </div>
+        <div class="text-end mb-3" style="margin-top:-0.75rem;"><a href="#" onclick="bukaModalLupaPassword(event)" class="text-success text-decoration-none fw-semibold small">Lupa kata sandi?</a></div>
         <button type="submit" id="btnLogin" class="btn btn-success btn-lg w-100 fw-semibold rounded-pill shadow-sm mb-3">Masuk Dashboard</button>
         <div class="text-center mb-3">
           <small class="text-muted">Belum punya akun PJ?</small>
@@ -115,7 +116,7 @@
         </div>
         <div class="mb-3">
           <label class="form-label small fw-semibold text-secondary">Password</label>
-          <input type="password" id="regPassword" class="form-control bg-light border-0" required>
+          <div class="input-group"><input type="password" id="regPassword" class="form-control bg-light border-0" required autocomplete="new-password"><button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="toggleLihatPassword('regPassword', this)" title="Tampilkan/sembunyikan password" aria-label="Tampilkan atau sembunyikan password"><i class="bi bi-eye"></i></button></div>
         </div>
         <div class="mb-3">
           <label class="form-label small fw-semibold text-secondary">No. WhatsApp (Cth: 0812... / 628...)</label>
@@ -347,6 +348,16 @@
             </div>
           </div>
 
+
+          <div id="panelPengingatAdmin" class="alert alert-success border-0 rounded-3 py-3 px-3 mb-3 no-print" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <div class="fw-bold"><i class="bi bi-megaphone me-1"></i>Pengingat ke Semua Nomor per Bidang</div>
+                <div class="small">Susun daftar semua nomor terdaftar per bidang. WhatsApp dibuka satu per satu (wa.me, pesan terisi) — tidak terkirim otomatis. SMS otomatis hanya bila gateway SMS dikonfigurasi admin.</div>
+              </div>
+              <button type="button" class="btn btn-success rounded-pill px-3 fw-semibold" onclick="bukaModalPengingat()"><i class="bi bi-send me-1"></i>Buat Pengingat</button>
+            </div>
+          </div>
           <div class="table-responsive">
             <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.85rem;">
               <thead class="table-light text-secondary">
@@ -903,7 +914,7 @@
           <div class="modal-body p-4">
             <input type="hidden" id="userRowIndex">
             <div class="mb-3"><label class="form-label fw-semibold small">Email</label><input type="email" class="form-control bg-light border-0" id="userEmail" required></div>
-            <div class="mb-3"><label class="form-label fw-semibold small">Password (Kosongkan jika tidak ingin mengubah)</label><input type="password" class="form-control bg-light border-0" id="userPassword" autocomplete="new-password"></div>
+            <div class="mb-3"><label class="form-label fw-semibold small">Password (Kosongkan jika tidak ingin mengubah)</label><div class="input-group"><input type="password" class="form-control bg-light border-0" id="userPassword" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="toggleLihatPassword('userPassword', this)" title="Tampilkan/sembunyikan password" aria-label="Tampilkan atau sembunyikan password"><i class="bi bi-eye"></i></button></div></div>
             <div class="mb-3"><label class="form-label fw-semibold small">No. WhatsApp</label><input type="text" class="form-control bg-light border-0" id="userNoWa" required placeholder="081234567890"></div>
             <div class="mb-3"><label class="form-label fw-semibold small">Role</label><select class="form-select bg-light border-0" id="userRoleSelect" onchange="toggleBidangSelect()"><option value="PJ">PJ</option><option value="Admin">Admin</option></select></div>
             <div class="mb-3" id="wrapperBidangUser">
@@ -930,6 +941,73 @@
             <button type="submit" id="btnSaveUser" class="btn btn-dark rounded-pill px-4">Simpan</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: LUPA KATA SANDI -->
+  <div class="modal fade" id="lupaPasswordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header bg-success text-white px-4 py-3 rounded-top-4">
+          <h5 class="modal-title fw-bold"><i class="bi bi-key me-2"></i>Lupa Kata Sandi</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div id="lupa-alert" class="alert d-none py-2 small" role="alert"></div>
+          <div id="lupa-langkah-email">
+            <p class="small text-muted">Masukkan email terdaftar. Kami kirim kode reset 6 digit ke email tersebut, berlaku 15 menit.</p>
+            <div class="mb-3"><label class="form-label small fw-semibold text-secondary">Email</label>
+              <input type="email" id="lupaEmail" class="form-control bg-light border-0" autocomplete="email"></div>
+            <button type="button" id="btnMintaKode" class="btn btn-success w-100 fw-semibold rounded-pill" onclick="mintaKodeReset()">Kirim Kode ke Email</button>
+          </div>
+          <div id="lupa-langkah-kode" style="display:none;">
+            <p class="small text-muted">Masukkan kode 6 digit dari email dan kata sandi baru.</p>
+            <div class="mb-3"><label class="form-label small fw-semibold text-secondary">Kode 6 Digit</label>
+              <input type="text" id="lupaKode" class="form-control bg-light border-0 text-center fw-bold" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+            <div class="mb-3"><label class="form-label small fw-semibold text-secondary">Kata Sandi Baru (min. 6 karakter)</label>
+              <div class="input-group"><input type="password" id="lupaPasswordBaru" class="form-control bg-light border-0" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="toggleLihatPassword('lupaPasswordBaru', this)" title="Tampilkan/sembunyikan password"><i class="bi bi-eye"></i></button></div></div>
+            <div class="mb-3"><label class="form-label small fw-semibold text-secondary">Ulangi Kata Sandi Baru</label>
+              <div class="input-group"><input type="password" id="lupaPasswordUlang" class="form-control bg-light border-0" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="toggleLihatPassword('lupaPasswordUlang', this)" title="Tampilkan/sembunyikan password"><i class="bi bi-eye"></i></button></div></div>
+            <button type="button" id="btnResetPassword" class="btn btn-success w-100 fw-semibold rounded-pill mb-2" onclick="kirimResetPassword()">Ubah Kata Sandi</button>
+            <button type="button" class="btn btn-link btn-sm w-100 text-success" onclick="kembaliMintaKode()">Minta kode baru</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PENGINGAT SEMUA NOMOR PER BIDANG (ADMIN) -->
+  <div class="modal fade" id="pengingatModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header bg-success text-white px-4 py-3 rounded-top-4">
+          <h5 class="modal-title fw-bold"><i class="bi bi-megaphone me-2"></i>Pengingat ke Semua Nomor per Bidang</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-2 align-items-end mb-3">
+            <div class="col-md-5"><label class="form-label small fw-semibold text-secondary">Bidang</label>
+              <select id="pengingatBidang" class="form-select bg-light border-0" onchange="isiPilihanKegiatanPengingat()"></select></div>
+            <div class="col-md-5"><label class="form-label small fw-semibold text-secondary">Kegiatan (opsional)</label>
+              <select id="pengingatProker" class="form-select bg-light border-0"><option value="">Semua kegiatan belum terlaksana bidang ini</option></select></div>
+            <div class="col-md-2"><button type="button" id="btnMuatPenerima" class="btn btn-success w-100 rounded-pill fw-semibold" onclick="muatPenerimaPengingat()">Muat Daftar</button></div>
+          </div>
+          <div id="pengingatInfo" class="alert alert-light border small py-2">Pilih bidang lalu klik Muat Daftar. WhatsApp tidak terkirim otomatis: klik tombol WA tiap penerima untuk membuka wa.me dengan pesan terisi, lalu kirim dari WhatsApp Anda.</div>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <button type="button" id="btnSalinPenerima" class="btn btn-sm btn-outline-secondary rounded-pill" onclick="salinDaftarPenerima()" disabled><i class="bi bi-clipboard me-1"></i>Salin Daftar Penerima</button>
+            <button type="button" id="btnKirimSms" class="btn btn-sm btn-primary rounded-pill" onclick="kirimPengingatSms()" disabled><i class="bi bi-chat-dots me-1"></i>Kirim SMS Otomatis</button>
+          </div>
+          <div id="pengingatSmsInfo" class="small text-muted mb-3"></div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0" style="font-size:0.85rem;">
+              <thead class="table-light"><tr><th>Nama</th><th>Bidang</th><th>Nomor</th><th class="text-center">WhatsApp</th><th>Status</th></tr></thead>
+              <tbody id="pengingatTableBody"><tr><td colspan="5" class="text-center text-muted py-3">Belum ada daftar penerima.</td></tr></tbody>
+            </table>
+          </div>
+          <div id="pengingatLaporan" class="small mt-3"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -962,7 +1040,12 @@
       'getAllUsers',
       'approveUserAccount',
       'saveUserAccount',
-      'deleteUserAccount'
+      'deleteUserAccount',
+      'mintaKodeResetPassword',
+      'resetPasswordDenganKode',
+      'getPengingatBidang',
+      'getStatusGatewaySms',
+      'kirimPengingatSms'
       ];
       function buatRunner(sukses, gagal) {
         var runner = {
@@ -1040,6 +1123,10 @@
     let evaluasiModal = null;
     let userModal = null;
     let strukturModal = null;
+    let lupaPasswordModal = null;
+    let pengingatModal = null;
+    let daftarPenerimaPengingat = [];
+    let statusGatewaySms = { terkonfigurasi: false };
     let rawCalendarProkers = [];
     let allSystemUsers = [];
     let base64FotoProfil = "";
@@ -1057,6 +1144,8 @@
       evaluasiModal = new bootstrap.Modal(document.getElementById('evaluasiModal'));
       userModal = new bootstrap.Modal(document.getElementById('userModal'));
       strukturModal = new bootstrap.Modal(document.getElementById('strukturModal'));
+      lupaPasswordModal = new bootstrap.Modal(document.getElementById('lupaPasswordModal'));
+      pengingatModal = new bootstrap.Modal(document.getElementById('pengingatModal'));
 
       const savedUser = sessionStorage.getItem('currentUser_ppg');
       const savedToken = sessionStorage.getItem('token_ppg');
@@ -1196,6 +1285,199 @@
       }
     }
 
+
+    function toggleLihatPassword(id, btn) {
+      const input = document.getElementById(id);
+      if (!input) return;
+      const tampil = input.type === 'password';
+      input.type = tampil ? 'text' : 'password';
+      if (btn) btn.innerHTML = `<i class="bi bi-eye${tampil ? '-slash' : ''}"></i>`;
+      input.focus();
+    }
+
+    function tampilAlertLupa(pesan, sukses) {
+      const el = document.getElementById('lupa-alert');
+      el.className = 'alert py-2 small ' + (sukses ? 'alert-success' : 'alert-danger');
+      el.textContent = pesan;
+      el.classList.remove('d-none');
+    }
+
+    function bukaModalLupaPassword(e) {
+      if (e) e.preventDefault();
+      document.getElementById('lupa-alert').classList.add('d-none');
+      document.getElementById('lupa-langkah-email').style.display = 'block';
+      document.getElementById('lupa-langkah-kode').style.display = 'none';
+      const emailLogin = document.getElementById('loginEmail').value;
+      if (emailLogin) document.getElementById('lupaEmail').value = emailLogin;
+      lupaPasswordModal.show();
+    }
+
+    function kembaliMintaKode() {
+      document.getElementById('lupa-langkah-kode').style.display = 'none';
+      document.getElementById('lupa-langkah-email').style.display = 'block';
+    }
+
+    function mintaKodeReset() {
+      const email = document.getElementById('lupaEmail').value.trim();
+      if (!email) { tampilAlertLupa('Isi email terdaftar terlebih dahulu.', false); return; }
+      const btn = document.getElementById('btnMintaKode');
+      btn.disabled = true;
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        tampilAlertLupa(res.message, true);
+        document.getElementById('lupa-langkah-email').style.display = 'none';
+        document.getElementById('lupa-langkah-kode').style.display = 'block';
+        document.getElementById('lupaKode').focus();
+      }).withFailureHandler(function(err) {
+        btn.disabled = false;
+        tampilAlertLupa(err.message, false);
+      }).mintaKodeResetPassword(email);
+    }
+
+    function kirimResetPassword() {
+      const email = document.getElementById('lupaEmail').value.trim();
+      const kode = document.getElementById('lupaKode').value.trim();
+      const baru = document.getElementById('lupaPasswordBaru').value;
+      const ulang = document.getElementById('lupaPasswordUlang').value;
+      if (baru.length < 6) { tampilAlertLupa('Kata sandi baru minimal 6 karakter.', false); return; }
+      if (baru !== ulang) { tampilAlertLupa('Ulangi kata sandi tidak sama.', false); return; }
+      const btn = document.getElementById('btnResetPassword');
+      btn.disabled = true;
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (res.success) {
+          lupaPasswordModal.hide();
+          document.getElementById('loginEmail').value = email;
+          document.getElementById('loginPassword').value = '';
+          const loginAlert = document.getElementById('login-alert');
+          loginAlert.className = 'alert alert-success py-2 small';
+          loginAlert.textContent = res.message;
+          loginAlert.classList.remove('d-none');
+        } else tampilAlertLupa(res.message, false);
+      }).withFailureHandler(function(err) {
+        btn.disabled = false;
+        tampilAlertLupa(err.message, false);
+      }).resetPasswordDenganKode(email, kode, baru);
+    }
+
+    // --- PENGINGAT SEMUA NOMOR PER BIDANG (ADMIN) ---
+    function bukaModalPengingat(bidangAwal, prokerIdAwal) {
+      const select = document.getElementById('pengingatBidang');
+      select.innerHTML = '<option value="Semua">Semua Bidang</option>' +
+        listBidangOrg.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      select.value = bidangAwal || 'Semua';
+      isiPilihanKegiatanPengingat(prokerIdAwal || '');
+      document.getElementById('pengingatLaporan').innerHTML = '';
+      pengingatModal.show();
+      google.script.run.withSuccessHandler(function(res) {
+        statusGatewaySms = res || { terkonfigurasi: false };
+        document.getElementById('pengingatSmsInfo').textContent = statusGatewaySms.message || '';
+        perbaruiTombolSms();
+      }).withFailureHandler(function(err) {
+        document.getElementById('pengingatSmsInfo').textContent = err.message;
+      }).getStatusGatewaySms(authToken);
+      muatPenerimaPengingat();
+    }
+
+    function isiPilihanKegiatanPengingat(prokerIdAwal) {
+      const bidang = document.getElementById('pengingatBidang').value;
+      const select = document.getElementById('pengingatProker');
+      const sumber = (rawCalendarProkers && rawCalendarProkers.length ? rawCalendarProkers : allProkers) || [];
+      const daftar = sumber.filter(item => bidang === 'Semua' || (item.bidang || '').toLowerCase() === bidang.toLowerCase());
+      select.innerHTML = '<option value="">Semua kegiatan belum terlaksana bidang ini</option>' +
+        daftar.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.namaKegiatan)} (${escapeHtml(item.bidang)})</option>`).join('');
+      if (prokerIdAwal) select.value = prokerIdAwal;
+    }
+
+    function payloadPengingat() {
+      return {
+        bidang: document.getElementById('pengingatBidang').value,
+        prokerId: document.getElementById('pengingatProker').value
+      };
+    }
+
+    function muatPenerimaPengingat() {
+      const btn = document.getElementById('btnMuatPenerima');
+      btn.disabled = true;
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        daftarPenerimaPengingat = (res && res.penerima) || [];
+        renderPenerimaPengingat();
+        document.getElementById('pengingatInfo').innerHTML =
+          `<strong>${daftarPenerimaPengingat.length} nomor</strong> terdaftar untuk <strong>${escapeHtml(res.bidang)}</strong> (nomor sama hanya dihitung sekali). ` +
+          'WhatsApp tidak terkirim otomatis: klik tombol WA tiap penerima, pesan sudah terisi, lalu kirim dari WhatsApp Anda.';
+        perbaruiTombolSms();
+      }).withFailureHandler(function(err) {
+        btn.disabled = false;
+        handleBackendError(err);
+      }).getPengingatBidang(authToken, payloadPengingat());
+    }
+
+    function renderPenerimaPengingat() {
+      const tbody = document.getElementById('pengingatTableBody');
+      document.getElementById('btnSalinPenerima').disabled = daftarPenerimaPengingat.length === 0;
+      if (!daftarPenerimaPengingat.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Tidak ada nomor terdaftar pada bidang terpilih.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = daftarPenerimaPengingat.map((org, idx) => `
+        <tr>
+          <td class="fw-semibold">${escapeHtml(org.nama)}</td>
+          <td><span class="badge bg-light text-dark border">${escapeHtml(org.bidang)}</span></td>
+          <td>${escapeHtml(org.noWa)}</td>
+          <td class="text-center"><button type="button" class="btn btn-sm btn-success rounded-pill px-2 py-1" onclick="bukaWaPenerima(${idx}, this)"><i class="bi bi-whatsapp me-1"></i>Kirim WA</button></td>
+          <td id="statusPengingat${idx}"><span class="text-muted small">Belum dibuka</span></td>
+        </tr>`).join('');
+    }
+
+    function bukaWaPenerima(idx, btn) {
+      const org = daftarPenerimaPengingat[idx];
+      if (!org) return;
+      window.open('https://wa.me/' + org.noWa + '?text=' + encodeURIComponent(org.pesan), '_blank');
+      const status = document.getElementById('statusPengingat' + idx);
+      if (status) status.innerHTML = '<span class="badge bg-warning text-dark">Dibuka — kirim dari WhatsApp</span>';
+      if (btn) btn.classList.replace('btn-success', 'btn-outline-success');
+    }
+
+    function salinDaftarPenerima() {
+      const teks = daftarPenerimaPengingat.map((org, i) =>
+        `${i + 1}. ${org.nama} — ${org.bidang} — ${org.noWa}`).join('\n');
+      const selesai = () => alert('Daftar ' + daftarPenerimaPengingat.length + ' penerima disalin.');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks).then(selesai).catch(() => prompt('Salin daftar penerima:', teks));
+      } else prompt('Salin daftar penerima:', teks);
+    }
+
+    function perbaruiTombolSms() {
+      const btn = document.getElementById('btnKirimSms');
+      if (!btn) return;
+      btn.disabled = !(statusGatewaySms.terkonfigurasi && daftarPenerimaPengingat.length > 0);
+      btn.title = statusGatewaySms.terkonfigurasi
+        ? 'Kirim SMS otomatis ke semua penerima terdaftar'
+        : 'Gateway SMS belum dikonfigurasi di Script Properties';
+    }
+
+    function kirimPengingatSms() {
+      if (!daftarPenerimaPengingat.length) return;
+      if (!confirm('Kirim SMS otomatis ke ' + daftarPenerimaPengingat.length + ' nomor terdaftar? Pastikan daftar dan bidangnya sudah benar.')) return;
+      const btn = document.getElementById('btnKirimSms');
+      btn.disabled = true;
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        perbaruiTombolSms();
+        let html = `<div class="alert ${res.success ? 'alert-success' : 'alert-warning'} py-2">${escapeHtml(res.message)}</div>`;
+        if (res.laporan && res.laporan.length) {
+          html += '<ul class="mb-0">' + res.laporan.map(l =>
+            `<li>${escapeHtml(l.nama)} (${escapeHtml(l.noWa)}): ${l.success ? 'terkirim' : 'gagal'} — ${escapeHtml(l.message)}</li>`).join('') + '</ul>';
+        }
+        document.getElementById('pengingatLaporan').innerHTML = html;
+      }).withFailureHandler(function(err) {
+        btn.disabled = false;
+        perbaruiTombolSms();
+        handleBackendError(err);
+      }).kirimPengingatSms(authToken, payloadPengingat());
+    }
+
     function handleRegister(e) {
       e.preventDefault();
       const email = document.getElementById('regEmail').value;
@@ -1316,6 +1598,8 @@
         // Tampilkan filter bidang untuk Admin di Kalender
         const wrapperBidang = document.getElementById('wrapperFilterBidang');
         if(wrapperBidang) wrapperBidang.style.display = 'block';
+        const panelPengingat = document.getElementById('panelPengingatAdmin');
+        if(panelPengingat) panelPengingat.style.display = 'block';
       } else {
         document.getElementById('navUsers').style.display = 'none';
         const btnEdit = document.getElementById('btnAdminEditStruktur');
@@ -1323,6 +1607,8 @@
         // Sembunyikan filter bidang untuk PJ
         const wrapperBidang = document.getElementById('wrapperFilterBidang');
         if(wrapperBidang) wrapperBidang.style.display = 'none';
+        const panelPengingat = document.getElementById('panelPengingatAdmin');
+        if(panelPengingat) panelPengingat.style.display = 'none';
       }
 
       // Inisialisasi opsi filter bidang di kalender
@@ -1715,7 +2001,7 @@
         if (!isUserAdmin && !isSameBidang) {
           // Jika bukan admin dan bukan bidangnya, kunci tombol WA
           waButton = `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;" title="Hanya PJ bidang terkait yang berwenang mengirim pesan"><i class="bi bi-lock me-1"></i>Hanya PJ ${escapeHtml(item.bidang)}</span>`;
-        } else if (!noWa) {
+        } else if (!noWa && !isUserAdmin) {
           waButton = `<span class="text-muted small fst-italic">No WA belum diatur</span>`;
         } else {
           const cleanWa = noWa.replace(/\D/g, '');
@@ -1730,7 +2016,9 @@
             `📊 Status: ${item.evaluasi}\n\n` +
             `Mohon dipersiapkan dan dipantau pelaksanaannya. Terima kasih!`
           );
-          waButton = `<button type="button" onclick="window.open('https://wa.me/${cleanWa}?text=${pesanWA}', '_blank')" class="btn btn-sm btn-success rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.75rem;"><i class="bi bi-whatsapp me-1"></i> Ingatkan</button>`;
+          waButton = isUserAdmin
+            ? `<button type="button" onclick="bukaModalPengingat('${escapeHtml(item.bidang)}', '${escapeHtml(item.id)}')" class="btn btn-sm btn-success rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.75rem;"><i class="bi bi-whatsapp me-1"></i> Ingatkan Semua</button>`
+            : `<button type="button" onclick="window.open('https://wa.me/${cleanWa}?text=${pesanWA}', '_blank')" class="btn btn-sm btn-success rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.75rem;"><i class="bi bi-whatsapp me-1"></i> Ingatkan</button>`;
         }
 
         let konfirmasiButton = '';

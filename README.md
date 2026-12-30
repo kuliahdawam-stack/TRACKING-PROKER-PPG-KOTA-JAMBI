@@ -69,3 +69,14 @@ ta'aruf bahagia:
   (login, registrasi, data proker, struktur, akun, data diri, LPJ).
   Fungsi internal tidak bisa dipanggil dari luar.
 - Pengguna lama harus login ulang sekali setelah backend baru terpasang.
+
+## Tambahan: view password, lupa kata sandi, pengingat per bidang
+
+- Ikon mata di semua field password untuk tampil/sembunyi.
+- **Lupa kata sandi** di halaman login: kode 6 digit dikirim ke email terdaftar (MailApp), berlaku 15 menit, sekali pakai. Saat pertama kali backend baru dipakai, Apps Script mungkin meminta izin tambahan mengirim email — setujui izin tersebut.
+- **Pengingat semua nomor per bidang** (admin, tab Kalender): daftar penerima disusun dari akun aktif per bidang, nomor sama hanya sekali. WhatsApp dibuka satu per satu lewat wa.me dengan pesan terisi — WhatsApp **tidak** terkirim otomatis tanpa API WhatsApp Business. Tombol "Salin Daftar Penerima" untuk menyalin daftar.
+- **SMS otomatis** hanya aktif bila gateway SMS dikonfigurasi di **Pengaturan proyek > Properti skrip (Script Properties)**:
+  - `SMS_GATEWAY_URL` — URL API gateway (https), menerima POST JSON `{ "to": "628...", "message": "...", "sender": "..." }`
+  - `SMS_GATEWAY_TOKEN` — token gateway (dikirim sebagai header `Authorization: Bearer ...`, tidak pernah tampil di frontend)
+  - `SMS_GATEWAY_SENDER` — opsional, nama pengirim
+  Bila belum diisi, tombol SMS nonaktif dan tidak ada SMS yang dikirim.
