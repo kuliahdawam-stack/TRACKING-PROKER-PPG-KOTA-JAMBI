@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0f5132"/>
+  <rect x="118" y="82" width="276" height="368" rx="28" fill="#ffffff"/>
+  <rect x="196" y="52" width="120" height="64" rx="20" fill="#198754"/>
+  <circle cx="256" cy="84" r="14" fill="#ffffff"/>
+  <g stroke="#198754" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <polyline points="158,196 184,222 226,172"/>
+    <polyline points="158,276 184,302 226,252"/>
+    <polyline points="158,356 184,382 226,332"/>
+  </g>
+  <g fill="#adb5bd">
+    <rect x="252" y="184" width="104" height="20" rx="10"/>
+    <rect x="252" y="264" width="104" height="20" rx="10"/>
+    <rect x="252" y="344" width="104" height="20" rx="10"/>
+  </g>
+  <rect x="176" y="404" width="160" height="34" rx="17" fill="#198754"/>
+  <text x="256" y="430" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="bold" fill="#ffffff" text-anchor="middle">PPG</text>
+</svg>
