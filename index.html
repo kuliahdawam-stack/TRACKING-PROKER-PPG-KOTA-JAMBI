@@ -536,6 +536,17 @@
             </div>
           </div>
 
+          <div class="alert alert-primary border-0 rounded-3 py-3 px-3 mb-3 no-print" id="panelLanggananKalender">
+            <div class="fw-bold"><i class="bi bi-calendar-heart me-1"></i>Google Kalender PPG</div>
+            <div class="small mb-2">Ikuti kalender PPG sekali klik: semua kegiatan otomatis muncul &amp; ter-update di Google Kalender akun Gmail Anda. Atau pakai tombol &quot;Tambah ke Google Kalender&quot; pada tiap kegiatan untuk menambahkannya satu per satu.</div>
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+              <select id="langgananBidang" class="form-select form-select-sm bg-white border" style="width:auto;min-width:210px" aria-label="Pilih kalender bidang"></select>
+              <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" onclick="ikutiKalenderPpg()"><i class="bi bi-calendar-plus me-1"></i>Ikuti Kalender PPG</button>
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="salinLinkIcs()"><i class="bi bi-link-45deg me-1"></i>Salin Link Kalender (.ics)</button>
+            </div>
+            <div id="langgananInfo" class="small mt-2"></div>
+          </div>
+
           <div class="mb-4">
             <div class="kalender-nav no-print">
               <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="geserBulanKalender(-1)"><i class="bi bi-chevron-left me-1"></i>Bulan Sebelumnya</button>
@@ -2635,7 +2646,7 @@
         html += `
           <tr>
             <td class="ps-3 fw-bold text-success"><i class="bi bi-calendar-check me-1"></i>${escapeHtml(waktuFormatted)}</td>
-            <td><div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan)}</div><div class="text-muted" style="font-size: 0.7rem;">ID: ${item.id}</div></td>
+            <td><div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan)}</div><div class="text-muted" style="font-size: 0.7rem;">ID: ${item.id}</div><div class="mt-1">${tombolGoogleKalender(item, true)}</div></td>
             <td><span class="badge bg-light text-dark border">${escapeHtml(item.bidang)}</span></td>
             <td><small><strong>Tempat:</strong> ${escapeHtml(item.tempat)} | <strong>Sasaran:</strong> ${escapeHtml(item.sasaran)}</small></td>
             <td><span class="badge ${evalBadge}">${escapeHtml(item.evaluasi || 'Belum Terlaksana')}</span></td>
@@ -2702,6 +2713,7 @@
       const judul = document.getElementById('kalenderJudul');
       if (!grid || !hariEl || !judul) return;
       judul.textContent = NAMA_BULAN_ID[kalenderCursor.getMonth()] + ' ' + kalenderCursor.getFullYear();
+      siapkanPilihanLangganan();
       hariEl.innerHTML = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x => `<div class="kalender-hari">${x}</div>`).join('');
       const perTanggal = {};
       dataKalenderBulan().forEach(item => {
@@ -2751,7 +2763,123 @@
             <div><strong>Keterangan:</strong> ${escapeHtml(item.keterangan || '-')} &middot; <strong>Hambatan:</strong> ${escapeHtml(item.hambatan || '-')}</div>
             <div><strong>LPJ:</strong> ${(item.lpjAda || item.lpj) ? 'Sudah ada' : 'Belum ada'}</div>
           </div>
+          <div class="mt-2">${tombolGoogleKalender(item)}</div>
         </div>`).join('');
+    }
+
+
+    // --- GOOGLE KALENDER: tombol per kegiatan + langganan kalender PPG (.ics) ---
+    function parseWaktuKegiatan(item) {
+      const s = String(item && item.bulanPelaksanaan || '').trim();
+      let m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T ](\d{1,2}):(\d{2}))?/);
+      let tgl = '', jam = null;
+      if (m) {
+        tgl = m[1] + '-' + String(m[2]).padStart(2,'0') + '-' + String(m[3]).padStart(2,'0');
+        if (m[4] !== undefined) jam = String(m[4]).padStart(2,'0') + ':' + m[5];
+      } else {
+        m = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})(?:[T ](\d{1,2}):(\d{2}))?/);
+        if (m) {
+          tgl = m[3] + '-' + String(m[2]).padStart(2,'0') + '-' + String(m[1]).padStart(2,'0');
+          if (m[4] !== undefined) jam = String(m[4]).padStart(2,'0') + ':' + m[5];
+        }
+      }
+      if (jam === '00:00') jam = null; // tanpa jam = kegiatan seharian
+      return tgl ? { tanggal: tgl, jam: jam } : null;
+    }
+    function geserTanggalStr(tgl, hari) {
+      const p = tgl.split('-').map(Number);
+      const d = new Date(p[0], p[1]-1, p[2] + hari);
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+    function linkGoogleKalender(item) {
+      const w = parseWaktuKegiatan(item);
+      if (!w) return '';
+      const padat = t => t.replace(/-/g, '');
+      let dates;
+      if (w.jam) {
+        const mulai = padat(w.tanggal) + 'T' + w.jam.replace(':', '') + '00';
+        const p = w.tanggal.split('-').map(Number), j = w.jam.split(':').map(Number);
+        const selesaiD = new Date(p[0], p[1]-1, p[2], j[0] + 2, j[1]); // durasi bawaan 2 jam, bisa diubah di Google Kalender
+        const selesai = selesaiD.getFullYear() + String(selesaiD.getMonth()+1).padStart(2,'0') + String(selesaiD.getDate()).padStart(2,'0') +
+          'T' + String(selesaiD.getHours()).padStart(2,'0') + String(selesaiD.getMinutes()).padStart(2,'0') + '00';
+        dates = mulai + '/' + selesai;
+      } else {
+        dates = padat(w.tanggal) + '/' + padat(geserTanggalStr(w.tanggal, 1));
+      }
+      const rp = n => new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', maximumFractionDigits:0 }).format(Number(n || 0));
+      const detail = [
+        'Kegiatan PPG Jambi Kota 1',
+        'Bidang: ' + (item.bidang || '-'),
+        'Peserta: ' + (item.peserta || '-'),
+        'Tujuan/Sasaran: ' + (item.sasaran || '-'),
+        'Anggaran: ' + rp(item.estimasiBiaya),
+        'Keterangan: ' + (item.keterangan || '-'),
+        'Status: ' + (item.evaluasi || 'Belum Terlaksana')
+      ].join('\n');
+      const q = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: String(item.namaKegiatan || 'Kegiatan PPG'),
+        dates: dates,
+        details: detail,
+        location: String(item.tempat || ''),
+        ctz: 'Asia/Jakarta'
+      });
+      return 'https://calendar.google.com/calendar/render?' + q.toString();
+    }
+    function tombolGoogleKalender(item, kecil) {
+      const url = linkGoogleKalender(item);
+      if (!url) return '';
+      return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn btn-sm ${kecil ? 'btn-outline-primary' : 'btn-primary'} rounded-pill px-3 fw-semibold no-print" style="font-size:0.75rem"><i class="bi bi-calendar-plus me-1"></i>Tambah ke Google Kalender</a>`;
+    }
+    function siapkanPilihanLangganan() {
+      const sel = document.getElementById('langgananBidang');
+      if (!sel || sel.options.length || !currentUser) return;
+      const role = currentUser.role;
+      if ((role === 'PJ' || role === 'Anggota') && currentUser.bidang && currentUser.bidang !== 'All') {
+        sel.innerHTML = `<option value="${escapeHtml(currentUser.bidang)}">Kalender ${escapeHtml(currentUser.bidang)}</option>`;
+        sel.disabled = true;
+      } else {
+        sel.innerHTML = '<option value="">Kalender Semua Bidang</option>' +
+          listBidangOrg.map(b => `<option value="${escapeHtml(b)}">Kalender ${escapeHtml(b)}</option>`).join('');
+      }
+    }
+    function ambilInfoLangganan(sukses, gagal) {
+      siapkanPilihanLangganan();
+      const sel = document.getElementById('langgananBidang');
+      const bidang = sel ? sel.value : '';
+      google.script.run.withSuccessHandler(sukses).withFailureHandler(gagal)
+        .getInfoLanggananKalender(authToken, bidang);
+    }
+    function pesanLanggananGagal(err) {
+      const info = document.getElementById('langgananInfo');
+      if (info) info.innerHTML = '<span class="text-danger">Langganan kalender belum bisa dibuat: ' +
+        escapeHtml(err && err.message ? err.message : 'backend belum diperbarui') +
+        '. Perlu paste &amp; deploy Kode-api.gs terbaru, lalu coba lagi.</span>';
+    }
+    function ikutiKalenderPpg() {
+      const info = document.getElementById('langgananInfo');
+      if (info) info.textContent = 'Menyiapkan link langganan kalender...';
+      const jendela = window.open('', '_blank');
+      ambilInfoLangganan(function(res) {
+        if (info) info.innerHTML = 'Membuka Google Kalender untuk kalender <strong>' +
+          escapeHtml(res && res.bidang ? res.bidang : 'Semua Bidang') +
+          '</strong> — klik &quot;Tambahkan&quot;/&quot;Ya&quot; di sana. Kegiatan PPG akan muncul &amp; ter-update otomatis.';
+        if (jendela) jendela.location.href = res.subscribeUrl;
+        else window.open(res.subscribeUrl, '_blank');
+      }, function(err) { if (jendela) jendela.close(); pesanLanggananGagal(err); });
+    }
+    function salinLinkIcs() {
+      const info = document.getElementById('langgananInfo');
+      if (info) info.textContent = 'Menyiapkan link kalender (.ics)...';
+      ambilInfoLangganan(function(res) {
+        const selesai = () => { if (info) info.innerHTML = 'Link kalender (.ics) <strong>' +
+          escapeHtml(res.bidang || 'Semua Bidang') + '</strong> tersalin. Tempel di Google Kalender (Pengaturan &gt; Tambahkan kalender &gt; Dari URL) atau aplikasi kalender lain. Jangan dibagikan ke publik.'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(res.icsUrl).then(selesai, () => { window.prompt('Salin link kalender (.ics) ini:', res.icsUrl); selesai(); });
+        } else {
+          window.prompt('Salin link kalender (.ics) ini:', res.icsUrl); selesai();
+        }
+      }, pesanLanggananGagal);
     }
 
     // --- GRAFIK LAPORAN PER DESA (agregat, semua role boleh lihat) ---
