@@ -110,6 +110,22 @@
     .org-chart-node{background:#fff;border:2px solid #bfe0fb;border-radius:20px;padding:16px;text-align:center;box-shadow:0 10px 26px rgba(21,101,192,.08);transition:transform .2s;position:relative}
     .org-chart-node:hover{transform:translateY(-3px)}
     .org-line-vertical{width:2px;height:25px;background:#90caf9;margin:0 auto}
+
+    /* Kalender bulan beneran */
+    .kalender-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .kalender-judul{font-size:1.15rem;font-weight:800;color:#173a5e}
+    .kalender-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .kalender-hari{text-align:center;font-size:.72rem;font-weight:800;color:#6b87a3;text-transform:uppercase;padding:4px 0}
+    .kalender-sel{min-height:92px;border:1px solid var(--line);border-radius:14px;background:#fbfdff;padding:6px;text-align:left;vertical-align:top;cursor:pointer;font:inherit;width:100%}
+    .kalender-sel:hover{border-color:#90caf9;box-shadow:0 6px 16px rgba(21,101,192,.10)}
+    .kalender-sel.luar{opacity:.38;background:#f4f8fc}
+    .kalender-sel.hari-ini{outline:2px solid var(--blue);outline-offset:-2px}
+    .kalender-sel.terpilih{background:#eaf6ff;border-color:var(--blue)}
+    .kalender-tgl{font-weight:800;font-size:.85rem;color:#33536f}
+    .kalender-label{display:block;margin-top:4px;font-size:.65rem;font-weight:700;line-height:1.25;border-radius:8px;padding:3px 6px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .kalender-label.terlaksana{background:#198754}.kalender-label.tidak{background:#dc3545}.kalender-label.belum{background:#1e88e5}
+    .kalender-lebih{font-size:.65rem;font-weight:700;color:#1565c0;margin-top:3px;display:block}
+    @media(max-width:640px){.kalender-sel{min-height:64px;padding:4px}.kalender-label{font-size:.55rem;padding:2px 4px}}
     .print-kop{display:none}
     .mobile-navbar{display:none;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);padding:10px 14px;border:1px solid var(--line);border-radius:20px;margin:12px 12px 0;align-items:center;justify-content:space-between;position:sticky;top:12px;z-index:1030;box-shadow:0 10px 28px rgba(21,101,192,.10)}
     #pwaInstallWrap{position:fixed;right:16px;bottom:16px;z-index:1035;max-width:min(360px,calc(100vw - 32px))}
@@ -521,6 +537,26 @@
               </table>
             </div>
           </div>
+
+          <div class="mb-4">
+            <div class="kalender-nav no-print">
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="geserBulanKalender(-1)"><i class="bi bi-chevron-left me-1"></i>Bulan Sebelumnya</button>
+              <div class="text-center">
+                <div class="kalender-judul" id="kalenderJudul">Kalender Kegiatan</div>
+                <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none fw-bold" onclick="keHariIniKalender()">Hari Ini</button>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="geserBulanKalender(1)">Bulan Berikutnya<i class="bi bi-chevron-right ms-1"></i></button>
+            </div>
+            <div class="kalender-grid" id="kalenderHari"></div>
+            <div class="kalender-grid mt-1" id="kalenderGrid"></div>
+            <div class="d-flex gap-3 flex-wrap small mt-2 text-muted">
+              <span><span class="badge" style="background:#1e88e5">&nbsp;</span> Belum Terlaksana</span>
+              <span><span class="badge" style="background:#198754">&nbsp;</span> Terlaksana</span>
+              <span><span class="badge" style="background:#dc3545">&nbsp;</span> Tidak Terlaksana</span>
+              <span>Klik tanggal untuk detail kegiatan.</span>
+            </div>
+            <div id="kalenderDetail" class="alert alert-light border rounded-3 mt-3 mb-0" style="display:none;"></div>
+          </div>
           <div class="table-responsive">
             <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.85rem;">
               <thead class="table-light text-secondary">
@@ -551,6 +587,27 @@
           <h5 class="fw-bold mb-2">Grafik Ketercapaian Gabungan per Bidang</h5>
           <p class="text-muted small mb-4">Statistik rincian status program kerja di setiap bidang / divisi.</p>
           <div id="evalChartBidang" style="width: 100%; height: 400px;"></div>
+        </div>
+
+        <div class="card card-custom p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h5 class="fw-bold mb-2">Grafik Hasil Laporan per Desa</h5>
+              <p class="text-muted small mb-0">Perkembangan laporan keenam desa (data jumlah saja) — bisa dilihat semua user termasuk Koordinator Desa.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2 no-print">
+              <label class="small fw-semibold text-secondary mb-0">Tahun</label>
+              <select id="grafikDesaTahun" class="form-select form-select-sm" style="width:110px" onchange="muatGrafikDesa()"></select>
+            </div>
+          </div>
+          <div id="grafikDesaInfo" class="small text-muted mt-2">Memuat grafik laporan desa...</div>
+          <div id="evalChartDesa" style="width: 100%; height: 380px;"></div>
+          <div class="table-responsive mt-2">
+            <table class="table table-sm align-middle mb-0" style="font-size:0.85rem;">
+              <thead class="table-light"><tr><th>Desa</th><th class="text-center">Total Laporan</th><th class="text-center">Bulan Ini</th><th>Status Bulan Ini</th><th>Terakhir Kirim</th></tr></thead>
+              <tbody id="grafikDesaTableBody"><tr><td colspan="5" class="text-center text-muted py-3">Memuat...</td></tr></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -2278,6 +2335,7 @@
     }
 
     function openModalTambahProker() {
+      if (!bisaEditProker()) { alert('Koordinator Desa / Anggota hanya dapat melihat kegiatan, tidak dapat menambah kegiatan.'); return; }
       document.getElementById('prokerForm').reset();
       document.getElementById('rowIndex').value = '';
       document.getElementById('modalTitle').textContent = 'Tambah Rencana Kegiatan';
@@ -2289,6 +2347,7 @@
     }
 
     function openModalEditProker(itemOrRowIndex) {
+      if (!bisaEditProker()) { alert('Hanya Admin dan PJ Bidang yang dapat mengubah kegiatan.'); return; }
       const item = (typeof itemOrRowIndex === 'object') ? itemOrRowIndex : allProkers.find(p => p.rowIndex === itemOrRowIndex);
       if (!item) return;
       document.getElementById('rowIndex').value = item.rowIndex;
@@ -2344,6 +2403,7 @@
     }
 
     function openModalEvaluasiProker(rowIndex) {
+      if (!bisaEditProker()) { alert('Hanya Admin dan PJ Bidang yang dapat mengonfirmasi kegiatan.'); return; }
       const item = allProkers.find(p => p.rowIndex === rowIndex) || rawCalendarProkers.find(p => p.rowIndex === rowIndex);
       if (!item) return;
 
@@ -2420,6 +2480,7 @@
     }
 
     function hapusProker(r) {
+      if (!bisaEditProker()) { alert('Hanya Admin dan PJ Bidang yang dapat menghapus kegiatan.'); return; }
       const item = allProkers.find(p => p.rowIndex === r) ||
         rawCalendarProkers.find(p => p.rowIndex === r) || {};
       if(confirm('Hapus kegiatan ini?')) {
@@ -2479,9 +2540,11 @@
           allSystemUsers = contacts || [];
           applyCalendarFilter(true);
           drawCharts();
+          muatGrafikDesa();
         }).withFailureHandler(function() {
           applyCalendarFilter(true);
           drawCharts();
+          muatGrafikDesa();
         }).getPjContacts(authToken);
       }).getProkerData(authToken);
     }
@@ -2522,6 +2585,7 @@
       }
 
       calendarFilteredData = filtered || [];
+      renderKalenderBulan();
       if (!filtered || filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted"><i class="bi bi-calendar-x fs-4 d-block mb-1"></i>Tidak ada kegiatan pada kriteria filter yang dipilih.</td></tr>`;
         renderKontrolPagination('calendar', 'calendarTableBody', 0);
@@ -2598,6 +2662,161 @@
         document.getElementById('filterBidang').value = '';
       }
       applyCalendarFilter(true);
+    }
+
+
+    // --- KALENDER BULAN BENERAN ---
+    let kalenderCursor = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+    let kalenderTerpilih = '';
+    const NAMA_BULAN_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const DAFTAR_DESA_GRAFIK = ['Pelita','Pasir Putih','Kota Baru','Telanai','Puwodadi','Tungkal'];
+
+    function kunciTanggalKalender(d) {
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+    function tanggalKegiatan(item) {
+      const s = String(item && item.bulanPelaksanaan || '').trim();
+      let m = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return m[1] + '-' + String(m[2]).padStart(2,'0') + '-' + String(m[3]).padStart(2,'0');
+      m = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (m) return m[3] + '-' + String(m[2]).padStart(2,'0') + '-' + String(m[1]).padStart(2,'0');
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? '' : kunciTanggalKalender(d);
+    }
+    function kelasStatusKalender(item) {
+      const e = String(item.evaluasi || '').toLowerCase();
+      return e === 'terlaksana' ? 'terlaksana' : (e === 'tidak terlaksana' ? 'tidak' : 'belum');
+    }
+    function dataKalenderBulan() {
+      let data = (rawCalendarProkers && rawCalendarProkers.length) ? rawCalendarProkers : (allProkers || []);
+      const fBidang = document.getElementById('filterBidang') ? document.getElementById('filterBidang').value : '';
+      if (fBidang) data = data.filter(i => i.bidang && i.bidang.trim().toLowerCase() === fBidang.trim().toLowerCase());
+      return data;
+    }
+    function geserBulanKalender(delta) {
+      kalenderCursor = new Date(kalenderCursor.getFullYear(), kalenderCursor.getMonth() + delta, 1);
+      renderKalenderBulan();
+    }
+    function keHariIniKalender() {
+      const d = new Date();
+      kalenderCursor = new Date(d.getFullYear(), d.getMonth(), 1);
+      renderKalenderBulan();
+      klikTanggalKalender(kunciTanggalKalender(d));
+    }
+    function renderKalenderBulan() {
+      const grid = document.getElementById('kalenderGrid');
+      const hariEl = document.getElementById('kalenderHari');
+      const judul = document.getElementById('kalenderJudul');
+      if (!grid || !hariEl || !judul) return;
+      judul.textContent = NAMA_BULAN_ID[kalenderCursor.getMonth()] + ' ' + kalenderCursor.getFullYear();
+      hariEl.innerHTML = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x => `<div class="kalender-hari">${x}</div>`).join('');
+      const perTanggal = {};
+      dataKalenderBulan().forEach(item => {
+        const k = tanggalKegiatan(item);
+        if (k) (perTanggal[k] = perTanggal[k] || []).push(item);
+      });
+      const awal = new Date(kalenderCursor.getFullYear(), kalenderCursor.getMonth(), 1);
+      const geser = (awal.getDay() + 6) % 7; // Senin = kolom pertama
+      const mulai = new Date(awal.getFullYear(), awal.getMonth(), 1 - geser);
+      const hariIni = kunciTanggalKalender(new Date());
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(mulai.getFullYear(), mulai.getMonth(), mulai.getDate() + i);
+        const k = kunciTanggalKalender(d);
+        const items = perTanggal[k] || [];
+        const label = items.slice(0,2).map(item =>
+          `<span class="kalender-label ${kelasStatusKalender(item)}" title="${escapeHtml(item.namaKegiatan || '')}">${escapeHtml(String(item.namaKegiatan || 'Kegiatan').slice(0,26))}</span>`).join('');
+        const lebih = items.length > 2 ? `<span class="kalender-lebih">+${items.length-2} kegiatan lain</span>` : '';
+        html += `<button type="button" class="kalender-sel${d.getMonth() !== kalenderCursor.getMonth() ? ' luar' : ''}${k === hariIni ? ' hari-ini' : ''}${k === kalenderTerpilih ? ' terpilih' : ''}" onclick="klikTanggalKalender('${k}')" aria-label="Tanggal ${d.getDate()} ${NAMA_BULAN_ID[d.getMonth()]} ${d.getFullYear()}, ${items.length} kegiatan"><span class="kalender-tgl">${d.getDate()}</span>${label}${lebih}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+    function klikTanggalKalender(kunci) {
+      kalenderTerpilih = kunci;
+      renderKalenderBulan();
+      const box = document.getElementById('kalenderDetail');
+      if (!box) return;
+      const items = dataKalenderBulan().filter(i => tanggalKegiatan(i) === kunci);
+      const p = kunci.split('-');
+      const judulTgl = Number(p[2]) + ' ' + NAMA_BULAN_ID[Number(p[1])-1] + ' ' + p[0];
+      box.style.display = 'block';
+      if (!items.length) {
+        box.innerHTML = `<div class="fw-bold"><i class="bi bi-calendar3 me-1"></i>${judulTgl}</div><div class="text-muted small mt-1">Tidak ada kegiatan pada tanggal ini.</div>`;
+        return;
+      }
+      const rp = n => new Intl.NumberFormat('id-ID', { style:'currency', currency:'IDR', maximumFractionDigits:0 }).format(Number(n || 0));
+      box.innerHTML = `<div class="fw-bold mb-2"><i class="bi bi-calendar3 me-1"></i>${judulTgl} — ${items.length} kegiatan</div>` + items.map(item => `
+        <div class="border rounded-3 bg-white p-3 mb-2">
+          <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan || '-')}</div>
+            <span class="badge ${item.evaluasi === 'Terlaksana' ? 'bg-success' : (item.evaluasi === 'Tidak Terlaksana' ? 'bg-danger' : 'bg-warning text-dark')}">${escapeHtml(item.evaluasi || 'Belum Terlaksana')}</span>
+          </div>
+          <div class="small text-muted mt-1">
+            <div><strong>Bidang:</strong> ${escapeHtml(item.bidang || '-')} &middot; <strong>Waktu:</strong> ${escapeHtml(String(item.bulanPelaksanaan || '-').replace('T',' '))}</div>
+            <div><strong>Tempat:</strong> ${escapeHtml(item.tempat || '-')} &middot; <strong>Peserta:</strong> ${escapeHtml(item.peserta || '-')}</div>
+            <div><strong>Anggaran:</strong> ${rp(item.estimasiBiaya)} &middot; <strong>Tujuan/Sasaran:</strong> ${escapeHtml(item.sasaran || '-')}</div>
+            <div><strong>Keterangan:</strong> ${escapeHtml(item.keterangan || '-')} &middot; <strong>Hambatan:</strong> ${escapeHtml(item.hambatan || '-')}</div>
+            <div><strong>LPJ:</strong> ${item.lpj ? 'Sudah ada' : 'Belum ada'}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    // --- GRAFIK LAPORAN PER DESA (agregat, semua role boleh lihat) ---
+    function siapkanTahunGrafikDesa() {
+      const sel = document.getElementById('grafikDesaTahun');
+      if (!sel || sel.options.length) return;
+      const kini = new Date().getFullYear();
+      let html = '';
+      for (let y = kini + 1; y >= kini - 3; y--) html += `<option value="${y}"${y === kini ? ' selected' : ''}>${y}</option>`;
+      sel.innerHTML = html;
+    }
+    function muatGrafikDesa() {
+      siapkanTahunGrafikDesa();
+      const sel = document.getElementById('grafikDesaTahun');
+      const tahun = sel ? Number(sel.value) : new Date().getFullYear();
+      const info = document.getElementById('grafikDesaInfo');
+      if (info) info.textContent = 'Memuat grafik laporan desa tahun ' + tahun + '...';
+      google.script.run.withSuccessHandler(function(res) {
+        gambarGrafikDesa(res || {}, tahun);
+      }).withFailureHandler(function(err) {
+        if (info) info.innerHTML = 'Grafik laporan desa belum bisa dimuat: ' + escapeHtml(err && err.message ? err.message : 'backend belum diperbarui') + '. Perlu paste &amp; deploy Kode-api.gs terbaru.';
+        const tb = document.getElementById('grafikDesaTableBody');
+        if (tb) tb.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Data belum tersedia.</td></tr>';
+      }).getGrafikLaporanDesa(authToken, tahun);
+    }
+    function gambarGrafikDesa(res, tahun) {
+      const rows = Array.isArray(res.desa) ? res.desa : [];
+      const byDesa = {};
+      rows.forEach(r => { byDesa[String(r.desa || '').toLowerCase()] = r; });
+      const bulanIni = new Date().getMonth(); // 0-11, hanya relevan bila tahun = tahun berjalan
+      const tahunBerjalan = tahun === new Date().getFullYear();
+      const data = [['Desa', 'Total Laporan', { role: 'style' }]];
+      const warna = ['#1e88e5','#198754','#f59e0b','#e91e63','#7c4dff','#00897b'];
+      let tbHtml = '';
+      DAFTAR_DESA_GRAFIK.forEach((nama, idx) => {
+        const r = byDesa[nama.toLowerCase()] || { total: 0, perBulan: [], terakhir: '' };
+        const total = Number(r.total || 0);
+        const blnIni = tahunBerjalan && Array.isArray(r.perBulan) ? Number(r.perBulan[bulanIni] || 0) : 0;
+        data.push([nama, total, warna[idx % warna.length]]);
+        const terakhir = r.terakhir ? new Date(r.terakhir) : null;
+        tbHtml += `<tr><td class="fw-bold">${escapeHtml(nama)}</td><td class="text-center">${total}</td><td class="text-center">${tahunBerjalan ? blnIni : '-'}</td><td>${!tahunBerjalan ? '<span class="text-muted">-</span>' : (blnIni > 0 ? '<span class="badge bg-success">Sudah kirim</span>' : '<span class="badge bg-warning text-dark">Belum kirim</span>')}</td><td>${terakhir && !isNaN(terakhir.getTime()) ? terakhir.toLocaleString('id-ID') : '-'}</td></tr>`;
+      });
+      const tb = document.getElementById('grafikDesaTableBody');
+      if (tb) tb.innerHTML = tbHtml;
+      const info = document.getElementById('grafikDesaInfo');
+      const totalSemua = data.slice(1).reduce((s, r) => s + r[1], 0);
+      if (info) info.textContent = 'Total ' + totalSemua + ' laporan desa pada tahun ' + tahun + '.';
+      const el = document.getElementById('evalChartDesa');
+      if (el && window.google && google.visualization) {
+        const chart = new google.visualization.ColumnChart(el);
+        chart.draw(google.visualization.arrayToDataTable(data), {
+          title: 'Jumlah Laporan per Desa (' + tahun + ')',
+          legend: { position: 'none' },
+          chartArea: { width: '85%', height: '70%' },
+          vAxis: { minValue: 0, format: '0', title: 'Jumlah laporan' },
+          hAxis: { slantedText: true, slantedTextAngle: 25 }
+        });
+      }
     }
 
     function drawCharts() {
