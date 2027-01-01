@@ -557,7 +557,7 @@
             </div>
             <div id="kalenderDetail" class="alert alert-light border rounded-3 mt-3 mb-0" style="display:none;"></div>
           </div>
-          <div class="table-responsive">
+          <div class="table-responsive" id="tabelAgendaKalender">
             <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.85rem;">
               <thead class="table-light text-secondary">
                 <tr>
@@ -2122,6 +2122,10 @@
       const chipDesa = document.getElementById('chipDesa');
       if (chipDesa) chipDesa.style.display = (currentUser.role === 'PJ' || currentUser.role === 'Anggota') ? 'none' : '';
       const bolehEdit = bisaEditProker();
+      const wadahEkspor = document.getElementById('actionExportWrapper');
+      if (wadahEkspor) wadahEkspor.style.display = bolehEdit ? '' : 'none';
+      const tabelAgenda = document.getElementById('tabelAgendaKalender');
+      if (tabelAgenda) tabelAgenda.style.display = bolehEdit ? '' : 'none';
       const wadahTambah = document.getElementById('actionAddWrapper');
       if (wadahTambah) wadahTambah.style.display = bolehEdit ? '' : 'none';
       document.querySelectorAll('.btn-tambah-proker').forEach(b => b.style.display = bolehEdit ? '' : 'none');
