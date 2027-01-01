@@ -167,15 +167,15 @@
         <div class="text-end mb-3" style="margin-top:-0.75rem;"><a href="#" onclick="bukaModalLupaPassword(event)" class="text-success text-decoration-none fw-semibold small">Lupa kata sandi?</a></div>
         <button type="submit" id="btnLogin" class="btn btn-success btn-lg w-100 fw-semibold rounded-pill shadow-sm mb-3">Masuk Dashboard</button>
         <div class="text-center mb-3">
-          <small class="text-muted">Belum punya akun PJ?</small>
+          <small class="text-muted">Belum punya akun?</small>
           <a href="#" onclick="toggleAuthView('register')" class="text-success text-decoration-none fw-semibold small ms-1">Daftar Akun</a>
         </div>
         <hr class="my-3 opacity-25">
         <div class="p-3 bg-light rounded-4 border text-center">
-          <div class="small fw-semibold text-secondary mb-1">Sudah Daftar & Menunggu Persetujuan?</div>
-          <p class="text-muted mb-2" style="font-size: 0.75rem;">Konfirmasi akun Anda ke Admin agar segera diaktivasi.</p>
-          <a href="https://wa.me/6285766859915?text=Halo%20Admin%20PPG%20Jambi%20Kota%201,%20saya%20sudah%20mendaftar%20dan%20ingin%20konfirmasi%20persetujuan%20(Approval)%20akun.%20Terima%20kasih!" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold shadow-xs">
-            <i class="bi bi-whatsapp me-1"></i> Konfirmasi ke WA Admin (0857-6685-9915)
+          <div class="small fw-semibold text-secondary mb-1">Sudah Daftar tapi Belum Verifikasi OTP?</div>
+          <p class="text-muted mb-2" style="font-size: 0.75rem;">Akun langsung aktif setelah kode OTP dari Gmail dimasukkan, tanpa menunggu persetujuan Admin.</p>
+          <a href="#" onclick="toggleAuthView('register'); bukaLangkahOtp(document.getElementById('loginEmail').value.trim()); return false;" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold shadow-xs">
+            <i class="bi bi-envelope-check me-1"></i> Masukkan Kode OTP
           </a>
         </div>
       </form>
@@ -187,14 +187,18 @@
     <div class="card auth-card p-4 p-sm-5">
       <div class="text-center mb-4">
         <img src="https://lh3.googleusercontent.com/d/175B42X8yzWjPwCOmw6bMa2kt5P-mvJcb" alt="Logo PPG" style="width: 56px; height: 56px; object-fit: contain;" class="mb-2">
-        <h3 class="fw-bold text-dark fs-4">Daftar Akun PJ / Koordinator Desa</h3>
-        <p class="text-muted small">Memerlukan persetujuan Admin</p>
+        <h3 class="fw-bold text-dark fs-4">Daftar Akun PPG Daerah</h3>
+        <p class="text-muted small">Verifikasi kode OTP dari Gmail &mdash; akun langsung aktif, tanpa persetujuan Admin</p>
       </div>
       <div id="register-alert" class="alert alert-danger d-none py-2 small" role="alert"></div>
       <form id="registerForm" onsubmit="handleRegister(event)">
         <div class="mb-3">
-          <label class="form-label small fw-semibold text-secondary">Email</label>
-          <input type="email" id="regEmail" class="form-control bg-light border-0" required>
+          <label class="form-label small fw-semibold text-secondary">Nama Lengkap</label>
+          <input type="text" id="regNama" class="form-control bg-light border-0" required placeholder="Nama sesuai data diri">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">Email Gmail (kode OTP dikirim ke sini)</label>
+          <input type="email" id="regEmail" class="form-control bg-light border-0" required placeholder="nama@gmail.com" pattern="[^@\s]+@gmail\.com" title="Wajib alamat Gmail (@gmail.com)">
         </div>
         <div class="mb-3">
           <label class="form-label small fw-semibold text-secondary">Password</label>
@@ -207,7 +211,8 @@
         <div class="mb-3">
           <label class="form-label small fw-semibold text-secondary">Daftar Sebagai</label>
           <select class="form-select bg-light border-0" id="regRole" onchange="toggleRegRole()">
-            <option value="PJ">PJ Bidang</option>
+            <option value="PJ">PJ Bidang PPG Daerah</option>
+            <option value="Anggota">Anggota Bidang PPG Daerah</option>
             <option value="Koordinator Desa">Koordinator PPG Desa</option>
           </select>
         </div>
@@ -233,20 +238,35 @@
             <option value="Bid. ICT">Bid. ICT</option>
           </select>
         </div>
-        <button type="submit" id="btnRegister" class="btn btn-success w-100 fw-semibold rounded-pill shadow-sm mb-3">Kirim Pendaftaran</button>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">Jabatan / Keterangan Peran (opsional)</label>
+          <input type="text" id="regJabatan" class="form-control bg-light border-0" placeholder="Kosongkan bila sama dengan pilihan user di atas">
+        </div>
+        <div class="mb-4">
+          <label class="form-label small fw-semibold text-secondary">Keterangan Tambahan (opsional)</label>
+          <textarea id="regKeterangan" class="form-control bg-light border-0" rows="2" maxlength="500" placeholder="Mis. asal kelompok/desa, tugas khusus, dll."></textarea>
+        </div>
+        <button type="submit" id="btnRegister" class="btn btn-success w-100 fw-semibold rounded-pill shadow-sm mb-3">Kirim Kode OTP ke Gmail</button>
         <div class="text-center mb-3">
           <small class="text-muted">Sudah punya akun?</small>
           <a href="#" onclick="toggleAuthView('login')" class="text-success text-decoration-none fw-semibold small ms-1">Masuk</a>
         </div>
-        <hr class="my-3 opacity-25">
-        <div class="p-3 bg-light rounded-4 border text-center">
-          <div class="small fw-semibold text-secondary mb-1">Sudah Mendaftar Sebelumnya?</div>
-          <p class="text-muted mb-2" style="font-size: 0.75rem;">Konfirmasi pendaftaran Anda langsung ke WhatsApp Admin.</p>
-          <a href="https://wa.me/6285766859915?text=Halo%20Admin%20PPG%20Jambi%20Kota%201,%20saya%20sudah%20mendaftar%20akun%20PJ.%20Mohon%20bantuannya%20untuk%20persetujuan%20akun.%20Terima%20kasih!" target="_blank" class="btn btn-sm btn-outline-success rounded-pill px-3 py-1 fw-semibold shadow-xs">
-            <i class="bi bi-whatsapp me-1"></i> Chat WA Admin (0857-6685-9915)
-          </a>
-        </div>
       </form>
+      <div id="otp-container" style="display:none;">
+        <hr class="my-3 opacity-25">
+        <div class="p-3 bg-light rounded-4 border">
+          <div class="small fw-semibold text-secondary mb-1"><i class="bi bi-envelope-check me-1"></i> Verifikasi Kode OTP</div>
+          <p class="text-muted mb-2" style="font-size: 0.78rem;">Masukkan kode 6 digit yang dikirim ke <strong id="otpEmailTujuan">Gmail Anda</strong>. Kode berlaku 15 menit. Setelah benar, akun langsung aktif dan Anda masuk dashboard.</p>
+          <div class="mb-2">
+            <input type="text" id="regOtp" class="form-control form-control-lg bg-white border text-center fw-bold" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" style="letter-spacing:.5em;">
+          </div>
+          <button type="button" id="btnVerifikasiOtp" class="btn btn-success w-100 fw-semibold rounded-pill shadow-sm mb-2" onclick="handleVerifikasiOtp()">Verifikasi &amp; Aktifkan Akun</button>
+          <div class="d-flex justify-content-between align-items-center">
+            <button type="button" id="btnKirimUlangOtp" class="btn btn-link btn-sm text-success fw-semibold text-decoration-none p-0" onclick="handleKirimUlangOtp()">Kirim ulang kode</button>
+            <a href="#" onclick="tutupLangkahOtp(); return false;" class="text-muted small">Ubah data pendaftaran</a>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -257,7 +277,7 @@
         <button class="btn btn-light btn-sm rounded-3" onclick="toggleSidebar()"><i class="bi bi-list fs-5"></i></button>
         <span class="fw-bold text-success fs-6">PPG Jambi Kota 1</span>
       </div>
-      <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" onclick="openModalTambahProker()"><i class="bi bi-plus-lg me-1"></i> Tambah</button>
+      <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm btn-tambah-proker" onclick="openModalTambahProker()"><i class="bi bi-plus-lg me-1"></i> Tambah</button>
     </div>
 
     <div id="sidebarBackdrop" class="modal-backdrop fade show d-none" onclick="toggleSidebar()" style="z-index: 1035;"></div>
@@ -321,7 +341,7 @@
             </ul>
           </div>
           <div id="actionAddWrapper" class="d-none d-lg-block">
-            <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm" onclick="openModalTambahProker()"><i class="bi bi-plus-lg me-1"></i> Tambah Kegiatan</button>
+            <button class="btn btn-success btn-sm rounded-pill px-3 shadow-sm btn-tambah-proker" onclick="openModalTambahProker()"><i class="bi bi-plus-lg me-1"></i> Tambah Kegiatan</button>
           </div>
         </div>
       </div>
@@ -839,7 +859,7 @@
       <div id="viewLaporan" style="display: none;">
         <div class="card card-custom p-4 mb-4">
           <h5 class="fw-bold mb-3"><i class="bi bi-journal-text text-success me-2"></i>Input Laporan Bulanan Bidang</h5>
-          <form onsubmit="handleLaporanBulanan(event)">
+          <form id="formLaporanBulanan" onsubmit="handleLaporanBulanan(event)">
             <div class="row g-3">
               <div class="col-md-3"><label class="form-label small fw-semibold">Bulan</label><select id="lapBulan" class="form-select bg-light border-0"></select></div>
               <div class="col-md-2"><label class="form-label small fw-semibold">Tahun</label><input type="number" id="lapTahun" class="form-control bg-light border-0" min="2020" max="2100" required></div>
@@ -929,17 +949,17 @@
                 </div>
                 <div class="mb-3">
                   <label class="form-label fw-semibold small">Jabatan / Peran</label>
-                  <select id="input-jabatan" class="form-select bg-light border-0" required>
-                    <option value="PJ Bidang">PJ Bidang</option>
-                    <option value="Anggota Bidang">Anggota Bidang</option>
-                    <option value="Pengurus Harian">Pengurus Harian</option>
-                    <option value="Pembina">Pembina</option>
-                  </select>
+                  <input type="text" id="input-jabatan" class="form-control bg-light border-0" required placeholder="Jabatan / peran Anda">
                 </div>
                 <div class="mb-3">
                   <label class="form-label fw-semibold small">Nomor Telepon / WhatsApp</label>
                   <input type="text" id="input-telepon" class="form-control bg-light border-0" placeholder="081234567890">
                 </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small">Keterangan Tambahan</label>
+                  <textarea id="input-keterangan" class="form-control bg-light border-0" rows="2" maxlength="500"></textarea>
+                </div>
+                <div class="alert alert-light border small py-2" id="infoRoleDataDiri"></div>
                 <button type="submit" id="btnSimpanProfil" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">Simpan Perubahan</button>
               </form>
             </div>
@@ -1125,10 +1145,11 @@
         <form id="userForm" onsubmit="handleUserSubmit(event)">
           <div class="modal-body p-4">
             <input type="hidden" id="userRowIndex">
+            <div class="mb-3"><label class="form-label fw-semibold small">Nama Lengkap</label><input type="text" class="form-control bg-light border-0" id="userNama"></div>
             <div class="mb-3"><label class="form-label fw-semibold small">Email</label><input type="email" class="form-control bg-light border-0" id="userEmail" required></div>
             <div class="mb-3"><label class="form-label fw-semibold small">Password (Kosongkan jika tidak ingin mengubah)</label><div class="input-group"><input type="password" class="form-control bg-light border-0" id="userPassword" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="toggleLihatPassword('userPassword', this)" title="Tampilkan/sembunyikan password" aria-label="Tampilkan atau sembunyikan password"><i class="bi bi-eye"></i></button></div></div>
             <div class="mb-3"><label class="form-label fw-semibold small">No. WhatsApp</label><input type="text" class="form-control bg-light border-0" id="userNoWa" required placeholder="081234567890"></div>
-            <div class="mb-3"><label class="form-label fw-semibold small">Role</label><select class="form-select bg-light border-0" id="userRoleSelect" onchange="toggleBidangSelect()"><option value="PJ">PJ</option><option value="Koordinator Desa">Koordinator Desa</option><option value="Admin">Admin</option></select></div>
+            <div class="mb-3"><label class="form-label fw-semibold small">Role</label><select class="form-select bg-light border-0" id="userRoleSelect" onchange="toggleBidangSelect()"><option value="PJ">PJ Bidang PPG Daerah</option><option value="Anggota">Anggota Bidang PPG Daerah</option><option value="Koordinator Desa">Koordinator PPG Desa</option><option value="Admin">Admin</option></select></div>
             <div class="mb-3" id="wrapperDesaUser" style="display:none;"><label class="form-label fw-semibold small">Nama Desa</label><select class="form-select bg-light border-0" id="userDesa"><option value="" disabled selected>Pilih Desa...</option><option value="Pelita">Pelita</option><option value="Pasir Putih">Pasir Putih</option><option value="Kota Baru">Kota Baru</option><option value="Telanai">Telanai</option><option value="Puwodadi">Puwodadi</option><option value="Tungkal">Tungkal</option></select></div>
             <div class="mb-3" id="wrapperBidangUser">
               <label class="form-label fw-semibold small">Bidang</label>
@@ -1239,6 +1260,8 @@
       var FUNGSI_API = [
       'loginUser',
       'registerUser',
+      'verifikasiOtpRegistrasi',
+      'kirimUlangOtpRegistrasi',
       'logoutUser',
       'getStrukturOrg',
       'saveStrukturOrg',
@@ -1828,54 +1851,101 @@
       }).kirimJadwalPengingatEmailSekarang(authToken, id);
     }
 
+    let emailOtpTerakhir = '';
+    let jedaOtpTimer = null;
+    function tampilAlertDaftar(pesan, sukses) {
+      const el = document.getElementById('register-alert');
+      el.className = 'alert py-2 small ' + (sukses ? 'alert-success' : 'alert-danger');
+      el.textContent = pesan;
+      el.classList.remove('d-none');
+    }
+    function bukaLangkahOtp(email) {
+      if (email) emailOtpTerakhir = email;
+      document.getElementById('otpEmailTujuan').textContent = emailOtpTerakhir || 'Gmail Anda';
+      document.getElementById('otp-container').style.display = 'block';
+      document.getElementById('regOtp').value = '';
+      document.getElementById('regOtp').focus();
+    }
+    function tutupLangkahOtp() {
+      document.getElementById('otp-container').style.display = 'none';
+    }
+    function mulaiJedaKirimUlang() {
+      const btn = document.getElementById('btnKirimUlangOtp');
+      let sisa = 60;
+      btn.disabled = true;
+      btn.textContent = 'Kirim ulang kode (' + sisa + ' dtk)';
+      clearInterval(jedaOtpTimer);
+      jedaOtpTimer = setInterval(() => {
+        sisa--;
+        if (sisa <= 0) {
+          clearInterval(jedaOtpTimer);
+          btn.disabled = false;
+          btn.textContent = 'Kirim ulang kode';
+        } else btn.textContent = 'Kirim ulang kode (' + sisa + ' dtk)';
+      }, 1000);
+    }
+
     function handleRegister(e) {
       e.preventDefault();
-      const email = document.getElementById('regEmail').value;
+      const nama = document.getElementById('regNama').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
       const password = document.getElementById('regPassword').value;
       const noWa = document.getElementById('regNoWa').value;
       const role = document.getElementById('regRole').value;
       const desa = document.getElementById('regDesa').value.trim();
       const bidang = role === 'Koordinator Desa' ? '-' : document.getElementById('regBidang').value;
-      if (role === 'Koordinator Desa' && !desa) { alert('Nama desa wajib diisi.'); return; }
+      const jabatan = document.getElementById('regJabatan').value.trim();
+      const keterangan = document.getElementById('regKeterangan').value.trim();
+      if (!/@gmail\.com$/i.test(email)) { tampilAlertDaftar('Pendaftaran wajib memakai alamat Gmail (@gmail.com).', false); return; }
+      if (role === 'Koordinator Desa' && !desa) { tampilAlertDaftar('Pilih nama desa terlebih dahulu.', false); return; }
+      if (role !== 'Koordinator Desa' && !bidang) { tampilAlertDaftar('Pilih bidang terlebih dahulu.', false); return; }
 
-      document.getElementById('btnRegister').disabled = true;
+      const btn = document.getElementById('btnRegister');
+      btn.disabled = true;
       google.script.run.withSuccessHandler(function(res) {
-        document.getElementById('btnRegister').disabled = false;
-        const regAlert = document.getElementById('register-alert');
-        if (res.success) {
-          const pesanWA = encodeURIComponent(
-            `Halo Admin PPG Jambi Kota 1,\n\n` +
-            `Saya telah mendaftar akun PJ baru di sistem Tracking Proker:\n` +
-            `📧 Email: ${email}\n` +
-            `📂 ${role === 'Koordinator Desa' ? 'Desa: ' + desa : 'Bidang: ' + bidang}\n` +
-            `📱 No WA: ${noWa}\n\n` +
-            `Mohon bantuannya untuk persetujuan (Approval) akun saya. Terima kasih!`
-          );
-          regAlert.className = 'alert alert-success py-3 px-3 small rounded-3';
-          regAlert.innerHTML = `
-            <div class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i> ${escapeHtml(res.message)}</div>
-            <div class="mb-2 text-dark">Langkah selanjutnya, silakan hubungi WhatsApp Admin untuk konfirmasi & aktivasi akun:</div>
-            <a href="https://wa.me/6285766859915?text=${pesanWA}" target="_blank" class="btn btn-sm btn-success rounded-pill w-100 fw-semibold mb-2 shadow-sm">
-              <i class="bi bi-whatsapp me-1"></i> Konfirmasi ke WA Admin (6285766859915)
-            </a>
-            <div class="text-center">
-              <a href="#" onclick="toggleAuthView('login')" class="text-success small fw-medium">Lanjut ke Halaman Masuk &rarr;</a>
-            </div>
-          `;
-          regAlert.classList.remove('d-none');
-          document.getElementById('registerForm').reset();
+        btn.disabled = false;
+        if (res.perluOtp) {
+          bukaLangkahOtp(res.email || email);
+          mulaiJedaKirimUlang();
+        }
+        tampilAlertDaftar(res.message, !!res.success);
+      }).withFailureHandler(err => {
+        btn.disabled = false;
+        tampilAlertDaftar(err.message, false);
+      }).registerUser({ nama, email, password, noWa, bidang, role, desa, jabatan, keterangan });
+    }
+
+    function handleVerifikasiOtp() {
+      const kode = document.getElementById('regOtp').value.replace(/\D/g, '');
+      if (kode.length !== 6) { tampilAlertDaftar('Masukkan kode OTP 6 digit dari Gmail Anda.', false); return; }
+      const btn = document.getElementById('btnVerifikasiOtp');
+      btn.disabled = true;
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (res.success && res.token && res.user) {
+          tampilAlertDaftar(res.message, true);
+          simpanSesi(res.user, res.token);
+          showApp();
         } else {
-          regAlert.className = 'alert alert-danger py-2 small';
-          regAlert.textContent = res.message;
-          regAlert.classList.remove('d-none');
+          tampilAlertDaftar(res.message, false);
         }
       }).withFailureHandler(err => {
-        document.getElementById('btnRegister').disabled = false;
-        const regAlert = document.getElementById('register-alert');
-        regAlert.className = 'alert alert-danger py-2 small';
-        regAlert.textContent = err.message;
-        regAlert.classList.remove('d-none');
-      }).registerUser({ email, password, noWa, bidang, role, desa });
+        btn.disabled = false;
+        tampilAlertDaftar(err.message, false);
+      }).verifikasiOtpRegistrasi(emailOtpTerakhir, kode);
+    }
+
+    function handleKirimUlangOtp() {
+      if (!emailOtpTerakhir) { tampilAlertDaftar('Isi data pendaftaran lalu kirim kode OTP terlebih dahulu.', false); return; }
+      const btn = document.getElementById('btnKirimUlangOtp');
+      btn.disabled = true;
+      google.script.run.withSuccessHandler(function(res) {
+        tampilAlertDaftar(res.message, !!res.success);
+        if (res.success) mulaiJedaKirimUlang(); else btn.disabled = false;
+      }).withFailureHandler(err => {
+        btn.disabled = false;
+        tampilAlertDaftar(err.message, false);
+      }).kirimUlangOtpRegistrasi(emailOtpTerakhir);
     }
 
     function handleLogin(e) {
@@ -1891,20 +1961,14 @@
           showApp();
         } else {
           const loginAlert = document.getElementById('login-alert');
-          if (res.message && (res.message.toLowerCase().includes('persetujuan') || res.message.toLowerCase().includes('pending'))) {
-            const pesanWA = encodeURIComponent(
-              `Halo Admin PPG Jambi Kota 1,\n\n` +
-              `Saya mencoba login ke aplikasi Tracking Proker, namun akun saya masih berstatus Pending/Menunggu Persetujuan:\n` +
-              `📧 Email: ${email}\n\n` +
-              `Mohon bantuannya untuk persetujuan (Approval) akun saya. Terima kasih!`
-            );
+          if (res.perluOtp) {
             loginAlert.className = 'alert alert-warning py-3 px-3 small rounded-3';
             loginAlert.innerHTML = `
-              <div class="fw-bold mb-1 text-dark"><i class="bi bi-hourglass-split text-warning me-1"></i> Akun Menunggu Persetujuan</div>
+              <div class="fw-bold mb-1 text-dark"><i class="bi bi-envelope-check text-warning me-1"></i> Akun Belum Terverifikasi</div>
               <div class="mb-2 text-dark">${escapeHtml(res.message)}</div>
-              <a href="https://wa.me/6285766859915?text=${pesanWA}" target="_blank" class="btn btn-sm btn-success rounded-pill w-100 fw-semibold shadow-sm">
-                <i class="bi bi-whatsapp me-1"></i> Hubungi WA Admin (6285766859915)
-              </a>
+              <button type="button" class="btn btn-sm btn-success rounded-pill w-100 fw-semibold shadow-sm" onclick="toggleAuthView('register'); bukaLangkahOtp('${escapeHtml(res.email || email)}')">
+                Masukkan Kode OTP
+              </button>
             `;
           } else {
             loginAlert.className = 'alert alert-danger py-2 small';
@@ -1919,6 +1983,14 @@
         loginAlert.textContent = err.message;
         loginAlert.classList.remove('d-none');
       }).loginUser(email, password);
+    }
+
+    function labelRole(role) {
+      return { 'Admin': 'Admin', 'PJ': 'PJ Bidang PPG Daerah',
+        'Anggota': 'Anggota Bidang PPG Daerah', 'Koordinator Desa': 'Koordinator PPG Desa' }[role] || role;
+    }
+    function bisaEditProker() {
+      return currentUser && (currentUser.role === 'Admin' || currentUser.role === 'PJ');
     }
 
     function handleLogout(sesiBerakhir) {
@@ -1939,7 +2011,7 @@
       document.getElementById('app-container').style.display = 'block';
 
       document.getElementById('userBadgeName').textContent = currentUser.email;
-      document.getElementById('userBadgeRole').textContent = currentUser.role === 'Koordinator Desa' ? `${currentUser.role} (${currentUser.desa || '-'})` : `${currentUser.role} (${currentUser.bidang})`;
+      document.getElementById('userBadgeRole').textContent = currentUser.role === 'Koordinator Desa' ? `${labelRole(currentUser.role)} (${currentUser.desa || '-'})` : `${labelRole(currentUser.role)} (${currentUser.bidang})`;
       
       // Update avatar foto di sidebar
       updateAvatarDisplay(currentUser.foto);
@@ -1979,7 +2051,11 @@
       }
 
       document.getElementById('navLaporan').style.display = currentUser.role === 'Koordinator Desa' ? 'none' : 'flex';
-      document.getElementById('navDesa').style.display = currentUser.role === 'PJ' ? 'none' : 'flex';
+      document.getElementById('navDesa').style.display = (currentUser.role === 'PJ' || currentUser.role === 'Anggota') ? 'none' : 'flex';
+      const bolehEdit = bisaEditProker();
+      const wadahTambah = document.getElementById('actionAddWrapper');
+      if (wadahTambah) wadahTambah.style.display = bolehEdit ? '' : 'none';
+      document.querySelectorAll('.btn-tambah-proker').forEach(b => b.style.display = bolehEdit ? '' : 'none');
       // Muat data profil diri agar foto terbaru sinkron
       muatDataDiri(currentUser.email);
       switchTab(currentUser.role === 'Koordinator Desa' ? 'desa' : 'proker');
@@ -2168,10 +2244,11 @@
             <td><span class="badge ${evalBadge}">${escapeHtml(item.evaluasi || 'Belum Terlaksana')}</span></td>
             <td><small class="text-muted">${escapeHtml(item.hambatan) || '-'}</small></td>
             <td>${lpjDisplay}</td>
-            <td class="text-end pe-3 no-print text-nowrap">
+            <td class="text-end pe-3 no-print text-nowrap">${bisaEditProker() ? `
               <button class="btn btn-sm btn-success rounded-pill px-2 py-1 me-1" onclick="openModalEvaluasiProker(${item.rowIndex})" title="Konfirmasi Kegiatan, Evaluasi &amp; LPJ"><i class="bi bi-clipboard-check me-1"></i>Konfirmasi</button>
               <button class="btn btn-sm btn-light text-primary me-1 rounded-3" onclick="openModalEditProker(${item.rowIndex})" title="Edit Rencana"><i class="bi bi-pencil-square"></i></button>
-              <button class="btn btn-sm btn-light text-danger rounded-3" onclick="hapusProker(${item.rowIndex})" title="Hapus"><i class="bi bi-trash"></i></button>
+              <button class="btn btn-sm btn-light text-danger rounded-3" onclick="hapusProker(${item.rowIndex})" title="Hapus"><i class="bi bi-trash"></i></button>` :
+              '<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;"><i class="bi bi-eye me-1"></i>Hanya Lihat</span>'}
             </td>
           </tr>
         `;
@@ -2205,7 +2282,7 @@
       document.getElementById('rowIndex').value = '';
       document.getElementById('modalTitle').textContent = 'Tambah Rencana Kegiatan';
       document.getElementById('prokerStatusHint').style.display = 'block';
-      if(currentUser.role === 'PJ') {
+      if(currentUser.role === 'PJ' || currentUser.role === 'Anggota') {
         document.getElementById('bidang').value = currentUser.bidang;
       }
       prokerModal.show();
@@ -2490,7 +2567,9 @@
         }
 
         let konfirmasiButton = '';
-        if (!isUserAdmin && !isSameBidang) {
+        if (!bisaEditProker()) {
+          konfirmasiButton = `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;"><i class="bi bi-eye me-1"></i>Hanya Lihat</span>`;
+        } else if (!isUserAdmin && !isSameBidang) {
           konfirmasiButton = `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;"><i class="bi bi-lock me-1"></i>Hanya PJ ${escapeHtml(item.bidang)}</span>`;
         } else {
           konfirmasiButton = `<button type="button" onclick="openModalEvaluasiProker(${item.rowIndex})" class="btn btn-sm btn-outline-success rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.75rem;"><i class="bi bi-clipboard-check me-1"></i> Konfirmasi / LPJ</button>`;
@@ -2869,8 +2948,14 @@
       google.script.run.withSuccessHandler(data => {
         if(data) {
           document.getElementById('input-nama').value = data.nama || '';
-          document.getElementById('input-jabatan').value = data.jabatan || 'PJ Bidang';
+          document.getElementById('input-jabatan').value = data.jabatan || data.roleLabel || '';
           document.getElementById('input-telepon').value = data.telepon || '';
+          document.getElementById('input-keterangan').value = data.keterangan || '';
+          document.getElementById('infoRoleDataDiri').textContent =
+            'User: ' + (data.roleLabel || data.role || '-') +
+            (data.role === 'Koordinator Desa' ? ' | Desa: ' + (data.desa || '-') :
+             data.bidang ? ' | Bidang: ' + data.bidang : '') +
+            ' | Email: ' + (data.email || '-') + ' | Status: ' + (data.status || '-');
           if (data.foto && data.foto.trim() !== '') {
             document.getElementById('profile-img').src = safeUrl(data.foto);
             base64FotoProfil = data.foto;
@@ -2916,6 +3001,7 @@
         nama: document.getElementById('input-nama').value,
         jabatan: document.getElementById('input-jabatan').value,
         telepon: document.getElementById('input-telepon').value,
+        keterangan: document.getElementById('input-keterangan').value,
         foto: base64FotoProfil.startsWith('data:image') ? base64FotoProfil : '',
         existingFoto: base64FotoProfil
       };
@@ -2961,10 +3047,12 @@
         const halamanUser = potongHalaman('users', data);
         let html = '';
         halamanUser.rows.forEach((item, i) => { const index = halamanUser.start + i;
-          let statusBadge = item.status === 'Pending' ? '<span class="badge bg-warning text-dark">Pending</span>' : '<span class="badge bg-success">Aktif</span>';
-          let approvalBtn = item.status === 'Pending'
-            ? `<button class="btn btn-sm btn-success me-1 rounded-pill px-3" onclick="changeApproval(${index}, 'Aktif')">Approve</button>`
-            : `<button class="btn btn-sm btn-outline-warning me-1 rounded-pill px-3" onclick="changeApproval(${index}, 'Pending')">Set Pending</button>`;
+          let statusBadge = item.status === 'Pending' ? '<span class="badge bg-warning text-dark">Belum Verifikasi OTP</span>'
+            : item.status === 'Nonaktif' ? '<span class="badge bg-secondary">Nonaktif</span>'
+            : '<span class="badge bg-success">Aktif</span>';
+          let approvalBtn = item.status === 'Aktif'
+            ? `<button class="btn btn-sm btn-outline-warning me-1 rounded-pill px-3" onclick="changeApproval(${index}, 'Nonaktif')">Nonaktifkan</button>`
+            : `<button class="btn btn-sm btn-success me-1 rounded-pill px-3" onclick="changeApproval(${index}, 'Aktif')">Aktifkan</button>`;
 
           let fotoThumb = safeUrl(item.foto) ? `<img src="${escapeHtml(safeUrl(item.foto))}" class="rounded-circle border" style="width: 32px; height: 32px; object-fit: cover;">` : `<div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center small fw-bold" style="width: 32px; height: 32px;">${item.email.charAt(0).toUpperCase()}</div>`;
 
@@ -2972,9 +3060,9 @@
             <tr>
               <td class="ps-3">${index + 1}</td>
               <td>${fotoThumb}</td>
-              <td class="fw-bold">${escapeHtml(item.email)}</td>
+              <td><div class="fw-bold">${escapeHtml(item.nama || item.email)}</div><small class="text-muted">${escapeHtml(item.email)}</small></td>
               <td><code>${escapeHtml(item.noWa) || '-'}</code></td>
-              <td>${escapeHtml(item.role)}</td>
+              <td>${escapeHtml(labelRole(item.role))}</td>
               <td>${escapeHtml(item.role === 'Koordinator Desa' ? ('Desa: ' + (item.desa || '-')) : item.bidang)}</td>
               <td>${statusBadge}</td>
               <td class="text-end pe-3">
@@ -3004,7 +3092,7 @@
 
     function toggleBidangSelect() {
       const role = document.getElementById('userRoleSelect').value;
-      document.getElementById('wrapperBidangUser').style.display = role === 'PJ' ? 'block' : 'none';
+      document.getElementById('wrapperBidangUser').style.display = (role === 'PJ' || role === 'Anggota') ? 'block' : 'none';
       document.getElementById('wrapperDesaUser').style.display = role === 'Koordinator Desa' ? 'block' : 'none';
     }
 
@@ -3018,7 +3106,8 @@
         noWa: document.getElementById('userNoWa').value,
         role: role,
         bidang: role === 'Admin' ? 'All' : document.getElementById('userBidang').value,
-        desa: document.getElementById('userDesa').value
+        desa: document.getElementById('userDesa').value,
+        nama: document.getElementById('userNama').value.trim()
       };
       google.script.run.withSuccessHandler(() => {
         userModal.hide();
@@ -3058,6 +3147,8 @@
       document.getElementById('lapBidang').innerHTML = bidangHtml;
       document.getElementById('filterLapBidang').innerHTML = '<option value="">Semua Bidang</option>' + bidangHtml;
       const admin = currentUser.role === 'Admin';
+      const formLap = document.getElementById('formLaporanBulanan');
+      if (formLap) formLap.style.display = currentUser.role === 'Anggota' ? 'none' : '';
       document.getElementById('wrapperLapBidang').style.display = admin ? 'block' : 'none';
       document.getElementById('filterLapBidang').style.display = admin ? 'block' : 'none';
       if (!admin) document.getElementById('lapBidang').value = currentUser.bidang;
