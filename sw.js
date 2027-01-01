@@ -4,7 +4,7 @@
 // Strategi: index network-first (update frontend selalu masuk saat online),
 // aset shell lain stale-while-revalidate. Panggilan API Apps Script (POST,
 // lintas origin) tidak pernah dicegat/di-cache.
-var CACHE_NAME = 'tracking-proker-ppg-v9';
+var CACHE_NAME = 'tracking-proker-ppg-v10';
 var APP_SHELL = [
   './',
   './index.html',

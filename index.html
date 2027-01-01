@@ -1005,6 +1005,18 @@
               <button class="btn btn-success btn-sm rounded-pill px-3" onclick="openModalTambahUser()"><i class="bi bi-person-plus-fill me-1"></i> Tambah Akun</button>
             </div>
           </div>
+          <div class="card border-0 bg-light rounded-4 p-3 mb-3" id="panelFilterPdfAkun">
+            <div class="fw-bold small mb-2"><i class="bi bi-funnel-fill text-primary me-1"></i>Filter Unduh PDF Daftar Akun</div>
+            <div class="row g-2 align-items-end">
+              <div class="col-md-3"><label class="form-label small fw-semibold">Cari Nama / Email</label><input type="text" id="filterPdfCari" class="form-control form-control-sm" placeholder="Ketik nama..." oninput="perbaruiHitungFilterPdf()"></div>
+              <div class="col-md-2"><label class="form-label small fw-semibold">Jabatan / Role</label><select id="filterPdfRole" class="form-select form-select-sm" onchange="perbaruiHitungFilterPdf()"><option value="">Semua Jabatan</option><option value="Admin">Admin</option><option value="PJ">PJ Bidang PPG Daerah</option><option value="Anggota">Anggota Bidang PPG Daerah</option><option value="Koordinator Desa">Koordinator PPG Desa</option></select></div>
+              <div class="col-md-2"><label class="form-label small fw-semibold">Bidang</label><select id="filterPdfBidang" class="form-select form-select-sm" onchange="perbaruiHitungFilterPdf()"><option value="">Semua Bidang</option></select></div>
+              <div class="col-md-2"><label class="form-label small fw-semibold">Desa</label><select id="filterPdfDesa" class="form-select form-select-sm" onchange="perbaruiHitungFilterPdf()"><option value="">Semua Desa</option><option>Pelita</option><option>Pasir Putih</option><option>Kota Baru</option><option>Telanai</option><option>Puwodadi</option><option>Tungkal</option></select></div>
+              <div class="col-md-2"><label class="form-label small fw-semibold">Status Akun</label><select id="filterPdfStatus" class="form-select form-select-sm" onchange="perbaruiHitungFilterPdf()"><option value="">Semua Status</option><option value="Aktif">Aktif</option><option value="Pending">Belum Verifikasi OTP</option><option value="Nonaktif">Nonaktif</option></select></div>
+              <div class="col-md-1"><button class="btn btn-light btn-sm rounded-pill w-100 border" onclick="resetFilterPdfAkun()">Reset</button></div>
+            </div>
+            <div class="small text-muted mt-2" id="hitungFilterPdf">PDF akan berisi semua akun terdaftar.</div>
+          </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem; min-width: 700px;">
               <thead class="table-light text-secondary">
@@ -3231,6 +3243,7 @@
     function loadUserData() {
       google.script.run.withSuccessHandler(data => {
         daftarAkunTerakhir = data || [];
+        isiOpsiBidangFilterPdf();
         renderUserTable();
       }).withFailureHandler(err => handleBackendError(err)).getAllUsers(authToken);
     }
@@ -3277,11 +3290,54 @@
     }
 
 
-    // --- UNDUH PDF DAFTAR AKUN (ADMIN ONLY) ---
+    // --- FILTER + UNDUH PDF DAFTAR AKUN (ADMIN ONLY) ---
+    function ambilFilterPdfAkun() {
+      const v = id => (document.getElementById(id)?.value || '').trim();
+      return { cari: v('filterPdfCari').toLowerCase(), role: v('filterPdfRole'), bidang: v('filterPdfBidang'), desa: v('filterPdfDesa'), status: v('filterPdfStatus') };
+    }
+    function akunLolosFilterPdf(u, f) {
+      if (f.role && u.role !== f.role) return false;
+      if (f.bidang && (u.bidang || '') !== f.bidang) return false;
+      if (f.desa && (u.desa || '') !== f.desa) return false;
+      if (f.status && (u.status || 'Aktif') !== f.status) return false;
+      if (f.cari && !String((u.nama||'') + ' ' + (u.email||'')).toLowerCase().includes(f.cari)) return false;
+      return true;
+    }
+    function keteranganFilterPdf(f) {
+      const bagian = [];
+      if (f.cari) bagian.push('Pencarian: "' + f.cari + '"');
+      if (f.role) bagian.push('Jabatan: ' + labelRole(f.role));
+      if (f.bidang) bagian.push('Bidang: ' + f.bidang);
+      if (f.desa) bagian.push('Desa: ' + f.desa);
+      if (f.status) bagian.push('Status: ' + (f.status === 'Pending' ? 'Belum Verifikasi OTP' : f.status));
+      return bagian.length ? bagian.join(' \u2022 ') : 'Semua akun (tanpa filter)';
+    }
+    function perbaruiHitungFilterPdf() {
+      const el = document.getElementById('hitungFilterPdf'); if (!el) return;
+      const data = daftarAkunTerakhir || [];
+      const f = ambilFilterPdfAkun();
+      const n = data.filter(u => akunLolosFilterPdf(u, f)).length;
+      el.textContent = 'PDF akan berisi ' + n + ' dari ' + data.length + ' akun \u2014 ' + keteranganFilterPdf(f) + '.';
+    }
+    function resetFilterPdfAkun() {
+      ['filterPdfCari','filterPdfRole','filterPdfBidang','filterPdfDesa','filterPdfStatus'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+      perbaruiHitungFilterPdf();
+    }
+    function isiOpsiBidangFilterPdf() {
+      const sel = document.getElementById('filterPdfBidang'); if (!sel) return;
+      const terpilih = sel.value;
+      const list = [...new Set((daftarAkunTerakhir||[]).map(u=>u.bidang).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
+      sel.innerHTML = '<option value="">Semua Bidang</option>' + list.map(b=>`<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      if (list.includes(terpilih)) sel.value = terpilih;
+      perbaruiHitungFilterPdf();
+    }
     function unduhPdfDaftarAkun() {
       if (!currentUser || currentUser.role !== 'Admin') { alert('Hanya Admin yang bisa mengunduh PDF daftar akun.'); return; }
-      const data = daftarAkunTerakhir || [];
-      if (!data.length) { alert('Data akun belum termuat. Tunggu sebentar lalu coba lagi.'); loadUserData(); return; }
+      const semua = daftarAkunTerakhir || [];
+      if (!semua.length) { alert('Data akun belum termuat. Tunggu sebentar lalu coba lagi.'); loadUserData(); return; }
+      const filterPdf = ambilFilterPdfAkun();
+      const data = semua.filter(u => akunLolosFilterPdf(u, filterPdf));
+      if (!data.length) { alert('Tidak ada akun yang sesuai filter. Ubah filternya lalu coba lagi.'); return; }
       const esc = escapeHtml;
       const statusTeks = s => s === 'Pending' ? 'Belum Verifikasi OTP' : (s || 'Aktif');
       const urutNama = (a,b) => String(a.nama||a.email).localeCompare(String(b.nama||b.email),'id');
@@ -3321,7 +3377,7 @@
         .kaki{margin-top:24px;font-size:11px;color:#64748b;text-align:right}
         @media print{body{margin:14mm}h3{break-after:avoid}tr{break-inside:avoid}}
       </style></head><body>
-        <div class="kop"><h1>PPG JAMBI KOTA 1</h1><h2>Daftar Akun Terdaftar Sesuai Jabatan</h2><p>Sistem Tracking Program Kerja &amp; LPJ &bull; Dicetak ${esc(tgl)} &bull; Total ${data.length} akun</p></div>
+        <div class="kop"><h1>PPG JAMBI KOTA 1</h1><h2>Daftar Akun Terdaftar Sesuai Jabatan</h2><p>Sistem Tracking Program Kerja &amp; LPJ &bull; Dicetak ${esc(tgl)} &bull; Total ${data.length} akun</p><p>Filter: ${esc(keteranganFilterPdf(filterPdf))}</p></div>
         ${isi}
         <div class="kaki">Dokumen internal Admin — PPG Jambi Kota 1, ${esc(tgl)}</div>
         <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
