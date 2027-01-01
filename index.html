@@ -123,7 +123,7 @@
     .kalender-sel.terpilih{background:#eaf6ff;border-color:var(--blue)}
     .kalender-tgl{font-weight:800;font-size:.85rem;color:#33536f}
     .kalender-label{display:block;margin-top:4px;font-size:.65rem;font-weight:700;line-height:1.25;border-radius:8px;padding:3px 6px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .kalender-label.terlaksana{background:#198754}.kalender-label.tidak{background:#dc3545}.kalender-label.belum{background:#1e88e5}
+    .kalender-label.terlaksana{background:#198754}.kalender-label.tidak{background:#dc3545}.kalender-label.belum{background:#1e88e5}.kalender-label.desa{background:#c2185b}
     .kalender-lebih{font-size:.65rem;font-weight:700;color:#1565c0;margin-top:3px;display:block}
     @media(max-width:640px){.kalender-sel{min-height:64px;padding:4px}.kalender-label{font-size:.55rem;padding:2px 4px}}
     .print-kop{display:none}
@@ -584,6 +584,68 @@
               </tbody>
             </table>
           </div>
+        </div>
+
+        <div class="card card-custom p-4 mb-4" id="panelKalenderDesa" style="display:none;">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <div>
+              <h5 class="fw-bold mb-1"><i class="bi bi-house-heart-fill text-danger me-1"></i>Kalender Kegiatan Desa</h5>
+              <p class="text-muted small mb-0" id="kalenderDesaKet">Kegiatan desa Anda sendiri, terpisah dari kalender bidang. Klik tanggal untuk detail.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold no-print" onclick="bukaFormKegiatanDesa()"><i class="bi bi-plus-lg me-1"></i>Tambah Kegiatan Desa</button>
+          </div>
+
+          <div class="alert alert-light border rounded-3 py-3 px-3 my-3 no-print">
+            <div class="fw-bold small"><i class="bi bi-calendar-heart me-1"></i>Google Kalender Kegiatan Desa</div>
+            <div class="small mb-2">Ikuti kalender desa sekali klik: kegiatan desa otomatis muncul &amp; ter-update di Google Kalender Gmail Anda. Atau pakai tombol &quot;Tambah ke Google Kalender&quot; pada tiap kegiatan desa.</div>
+            <div class="d-flex gap-2 flex-wrap align-items-center">
+              <select id="filterKalenderDesa" class="form-select form-select-sm bg-white border" style="width:auto;min-width:210px" aria-label="Pilih kalender desa" onchange="gantiFilterKalenderDesa()"></select>
+              <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" onclick="ikutiKalenderDesa()"><i class="bi bi-calendar-plus me-1"></i>Ikuti Kalender Desa</button>
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="salinLinkIcsDesa()"><i class="bi bi-link-45deg me-1"></i>Salin Link Kalender (.ics)</button>
+            </div>
+            <div id="langgananDesaInfo" class="small mt-2"></div>
+          </div>
+
+          <form id="formKegiatanDesa" class="border rounded-3 p-3 mb-3 no-print" style="display:none;" onsubmit="return simpanKegiatanDesa(event)">
+            <div class="fw-bold mb-2" id="formKegiatanDesaJudul">Tambah Kegiatan Desa</div>
+            <input type="hidden" id="kdId">
+            <div class="row g-2">
+              <div class="col-md-5"><label class="form-label small fw-semibold mb-1">Nama Kegiatan *</label>
+                <input type="text" id="kdNama" class="form-control form-control-sm" maxlength="200" required placeholder="Contoh: Pengajian Rutin Desa"></div>
+              <div class="col-md-3 col-sm-6"><label class="form-label small fw-semibold mb-1">Tanggal *</label>
+                <input type="date" id="kdTanggal" class="form-control form-control-sm" required></div>
+              <div class="col-md-2 col-sm-6"><label class="form-label small fw-semibold mb-1">Jam (opsional)</label>
+                <input type="time" id="kdJam" class="form-control form-control-sm"></div>
+              <div class="col-md-2" id="kdDesaWrapper" style="display:none;"><label class="form-label small fw-semibold mb-1">Desa *</label>
+                <select id="kdDesa" class="form-select form-select-sm"></select></div>
+              <div class="col-md-5"><label class="form-label small fw-semibold mb-1">Tempat</label>
+                <input type="text" id="kdTempat" class="form-control form-control-sm" maxlength="200" placeholder="Contoh: Masjid / Balai Desa"></div>
+              <div class="col-md-7"><label class="form-label small fw-semibold mb-1">Keterangan</label>
+                <textarea id="kdKeterangan" class="form-control form-control-sm" rows="2" maxlength="2000" placeholder="Catatan kegiatan (opsional)"></textarea></div>
+            </div>
+            <div class="d-flex gap-2 mt-3">
+              <button type="submit" id="btnSimpanKegiatanDesa" class="btn btn-sm btn-danger rounded-pill px-3 fw-semibold"><i class="bi bi-save me-1"></i>Simpan Kegiatan</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="tutupFormKegiatanDesa()">Batal</button>
+            </div>
+            <div id="formKegiatanDesaInfo" class="small mt-2"></div>
+          </form>
+
+          <div id="kalenderDesaInfo" class="small text-muted mb-2"></div>
+          <div class="kalender-nav no-print">
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="geserBulanKalenderDesa(-1)"><i class="bi bi-chevron-left me-1"></i>Bulan Sebelumnya</button>
+            <div class="text-center">
+              <div class="kalender-judul" id="kalenderDesaJudul">Kalender Kegiatan Desa</div>
+              <button type="button" class="btn btn-sm btn-link p-0 text-decoration-none fw-bold" onclick="keHariIniKalenderDesa()">Hari Ini</button>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="geserBulanKalenderDesa(1)">Bulan Berikutnya<i class="bi bi-chevron-right ms-1"></i></button>
+          </div>
+          <div class="kalender-grid" id="kalenderDesaHari"></div>
+          <div class="kalender-grid mt-1" id="kalenderDesaGrid"></div>
+          <div class="d-flex gap-3 flex-wrap small mt-2 text-muted">
+            <span><span class="badge" style="background:#c2185b">&nbsp;</span> Kegiatan Desa</span>
+            <span>Klik tanggal untuk detail, ubah, atau hapus kegiatan.</span>
+          </div>
+          <div id="kalenderDesaDetail" class="alert alert-light border rounded-3 mt-3 mb-0" style="display:none;"></div>
         </div>
 
         <div class="card card-custom p-4 mb-4">
@@ -1342,7 +1404,9 @@
       'buatJadwalPengingatEmail',
       'batalkanJadwalPengingatEmail',
       'kirimJadwalPengingatEmailSekarang',
-      'saveLaporanDesa', 'saveLaporanDesaFile', 'getLaporanDesaFile', 'getLaporanDesa'
+      'saveLaporanDesa', 'saveLaporanDesaFile', 'getLaporanDesaFile', 'getLaporanDesa',
+      'getInfoLanggananKalender', 'getKegiatanDesa', 'saveKegiatanDesa',
+      'deleteKegiatanDesa', 'getInfoLanggananKalenderDesa'
       ];
       function buatRunner(sukses, gagal) {
         var runner = {
@@ -2058,6 +2122,10 @@
     // Tabel Rencana & LPJ hanya Admin & PJ Bidang.
     // Anggota Bidang & Koordinator Desa hanya kalender + grafik.
     function bisaLihatTabelProker() { return bisaEditProker(); }
+    // Kalender Kegiatan Desa hanya Admin & Koordinator Desa.
+    function bisaLihatKalenderDesa() {
+      return currentUser && (currentUser.role === 'Admin' || currentUser.role === 'Koordinator Desa');
+    }
 
     function handleLogout(sesiBerakhir) {
       if (authToken && !sesiBerakhir) {
@@ -2127,6 +2195,8 @@
       if (wadahEkspor) wadahEkspor.style.display = bolehEdit ? '' : 'none';
       const tabelAgenda = document.getElementById('tabelAgendaKalender');
       if (tabelAgenda) tabelAgenda.style.display = bolehEdit ? '' : 'none';
+      const panelKalDesa = document.getElementById('panelKalenderDesa');
+      if (panelKalDesa) panelKalDesa.style.display = bisaLihatKalenderDesa() ? '' : 'none';
       const wadahTambah = document.getElementById('actionAddWrapper');
       if (wadahTambah) wadahTambah.style.display = bolehEdit ? '' : 'none';
       document.querySelectorAll('.btn-tambah-proker').forEach(b => b.style.display = bolehEdit ? '' : 'none');
@@ -2166,6 +2236,7 @@
         document.getElementById('viewChart').style.display = 'block';
         renderEvalChart();
         muatJadwalEmail();
+        muatKegiatanDesa();
       } else if (tabName === 'struktur') {
         document.getElementById('navStruktur').classList.add('active');
         document.getElementById('viewStruktur').style.display = 'block';
@@ -2880,6 +2951,286 @@
           window.prompt('Salin link kalender (.ics) ini:', res.icsUrl); selesai();
         }
       }, pesanLanggananGagal);
+    }
+
+    // --- KALENDER KEGIATAN DESA (Admin + Koordinator Desa saja) ---
+    let kegiatanDesaData = [];
+    let kalenderDesaCursor = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+    let kalenderDesaTerpilih = '';
+
+    function siapkanKalenderDesa() {
+      const panel = document.getElementById('panelKalenderDesa');
+      if (!panel) return false;
+      if (!bisaLihatKalenderDesa()) { panel.style.display = 'none'; return false; }
+      panel.style.display = '';
+      const ket = document.getElementById('kalenderDesaKet');
+      if (ket) ket.textContent = currentUser.role === 'Admin'
+        ? 'Kegiatan keenam desa, terpisah dari kalender bidang. Klik tanggal untuk detail.'
+        : 'Kegiatan Desa ' + (currentUser.desa || '-') + ' Anda sendiri, terpisah dari kalender bidang. Klik tanggal untuk detail.';
+      const sel = document.getElementById('filterKalenderDesa');
+      if (sel && !sel.options.length) {
+        if (currentUser.role === 'Koordinator Desa') {
+          sel.innerHTML = `<option value="${escapeHtml(currentUser.desa || '')}">Kalender Desa ${escapeHtml(currentUser.desa || '-')}</option>`;
+          sel.disabled = true;
+        } else {
+          sel.innerHTML = '<option value="">Semua Desa</option>' +
+            DAFTAR_DESA_GRAFIK.map(d => `<option value="${escapeHtml(d)}">Kalender Desa ${escapeHtml(d)}</option>`).join('');
+        }
+      }
+      const kdDesa = document.getElementById('kdDesa');
+      if (kdDesa && !kdDesa.options.length) {
+        kdDesa.innerHTML = DAFTAR_DESA_GRAFIK.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      }
+      const wrap = document.getElementById('kdDesaWrapper');
+      if (wrap) wrap.style.display = currentUser.role === 'Admin' ? '' : 'none';
+      return true;
+    }
+    function filterDesaTerpilih() {
+      if (currentUser && currentUser.role === 'Koordinator Desa') return currentUser.desa || '';
+      const sel = document.getElementById('filterKalenderDesa');
+      return sel ? sel.value : '';
+    }
+    function dataKegiatanDesaTerfilter() {
+      const f = filterDesaTerpilih();
+      return f ? kegiatanDesaData.filter(i => String(i.desa || '').toLowerCase() === f.toLowerCase()) : kegiatanDesaData;
+    }
+    function muatKegiatanDesa() {
+      if (!siapkanKalenderDesa()) return;
+      const info = document.getElementById('kalenderDesaInfo');
+      if (info) info.textContent = 'Memuat kegiatan desa...';
+      google.script.run.withSuccessHandler(function(res) {
+        kegiatanDesaData = Array.isArray(res) ? res : [];
+        if (info) info.textContent = kegiatanDesaData.length + ' kegiatan desa tercatat.';
+        renderKalenderDesa();
+        if (kalenderDesaTerpilih) klikTanggalKalenderDesa(kalenderDesaTerpilih);
+      }).withFailureHandler(function(err) {
+        kegiatanDesaData = [];
+        renderKalenderDesa();
+        if (info) info.innerHTML = '<span class="text-danger">Kalender Kegiatan Desa belum bisa dimuat: ' +
+          escapeHtml(err && err.message ? err.message : 'backend belum diperbarui') +
+          '. Perlu paste &amp; deploy Kode-api.gs terbaru.</span>';
+      }).getKegiatanDesa(authToken, {});
+    }
+    function gantiFilterKalenderDesa() {
+      renderKalenderDesa();
+      if (kalenderDesaTerpilih) klikTanggalKalenderDesa(kalenderDesaTerpilih);
+    }
+    function geserBulanKalenderDesa(delta) {
+      kalenderDesaCursor = new Date(kalenderDesaCursor.getFullYear(), kalenderDesaCursor.getMonth() + delta, 1);
+      renderKalenderDesa();
+    }
+    function keHariIniKalenderDesa() {
+      const d = new Date();
+      kalenderDesaCursor = new Date(d.getFullYear(), d.getMonth(), 1);
+      renderKalenderDesa();
+      klikTanggalKalenderDesa(kunciTanggalKalender(d));
+    }
+    function renderKalenderDesa() {
+      const grid = document.getElementById('kalenderDesaGrid');
+      const hariEl = document.getElementById('kalenderDesaHari');
+      const judul = document.getElementById('kalenderDesaJudul');
+      if (!grid || !hariEl || !judul || !bisaLihatKalenderDesa()) return;
+      const f = filterDesaTerpilih();
+      judul.textContent = NAMA_BULAN_ID[kalenderDesaCursor.getMonth()] + ' ' + kalenderDesaCursor.getFullYear() +
+        (f ? ' — Desa ' + f : ' — Semua Desa');
+      hariEl.innerHTML = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x => `<div class="kalender-hari">${x}</div>`).join('');
+      const perTanggal = {};
+      dataKegiatanDesaTerfilter().forEach(item => {
+        if (item.tanggal) (perTanggal[item.tanggal] = perTanggal[item.tanggal] || []).push(item);
+      });
+      const awal = new Date(kalenderDesaCursor.getFullYear(), kalenderDesaCursor.getMonth(), 1);
+      const geser = (awal.getDay() + 6) % 7;
+      const mulai = new Date(awal.getFullYear(), awal.getMonth(), 1 - geser);
+      const hariIni = kunciTanggalKalender(new Date());
+      let html = '';
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(mulai.getFullYear(), mulai.getMonth(), mulai.getDate() + i);
+        const k = kunciTanggalKalender(d);
+        const items = perTanggal[k] || [];
+        const label = items.slice(0,2).map(item =>
+          `<span class="kalender-label desa" title="${escapeHtml((item.desa || '') + ' — ' + (item.namaKegiatan || ''))}">${escapeHtml(String(item.namaKegiatan || 'Kegiatan Desa').slice(0,26))}</span>`).join('');
+        const lebih = items.length > 2 ? `<span class="kalender-lebih">+${items.length-2} kegiatan lain</span>` : '';
+        html += `<button type="button" class="kalender-sel${d.getMonth() !== kalenderDesaCursor.getMonth() ? ' luar' : ''}${k === hariIni ? ' hari-ini' : ''}${k === kalenderDesaTerpilih ? ' terpilih' : ''}" onclick="klikTanggalKalenderDesa('${k}')" aria-label="Tanggal ${d.getDate()} ${NAMA_BULAN_ID[d.getMonth()]} ${d.getFullYear()}, ${items.length} kegiatan desa"><span class="kalender-tgl">${d.getDate()}</span>${label}${lebih}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+    function linkGoogleKalenderDesa(item) {
+      const w = parseWaktuKegiatan({ bulanPelaksanaan: item.tanggal + (item.jam ? 'T' + item.jam : '') });
+      if (!w) return '';
+      const padat = t => t.replace(/-/g, '');
+      let dates;
+      if (w.jam) {
+        const mulai = padat(w.tanggal) + 'T' + w.jam.replace(':', '') + '00';
+        const p = w.tanggal.split('-').map(Number), j = w.jam.split(':').map(Number);
+        const selesaiD = new Date(p[0], p[1]-1, p[2], j[0] + 2, j[1]);
+        const selesai = selesaiD.getFullYear() + String(selesaiD.getMonth()+1).padStart(2,'0') + String(selesaiD.getDate()).padStart(2,'0') +
+          'T' + String(selesaiD.getHours()).padStart(2,'0') + String(selesaiD.getMinutes()).padStart(2,'0') + '00';
+        dates = mulai + '/' + selesai;
+      } else {
+        dates = padat(w.tanggal) + '/' + padat(geserTanggalStr(w.tanggal, 1));
+      }
+      const q = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: String(item.namaKegiatan || 'Kegiatan Desa'),
+        dates: dates,
+        details: ['Kegiatan Desa PPG Jambi Kota 1', 'Desa: ' + (item.desa || '-'),
+          'Keterangan: ' + (item.keterangan || '-')].join('\n'),
+        location: String(item.tempat || ''),
+        ctz: 'Asia/Jakarta'
+      });
+      return 'https://calendar.google.com/calendar/render?' + q.toString();
+    }
+    function klikTanggalKalenderDesa(kunci) {
+      if (!bisaLihatKalenderDesa()) return;
+      kalenderDesaTerpilih = kunci;
+      renderKalenderDesa();
+      const box = document.getElementById('kalenderDesaDetail');
+      if (!box) return;
+      const items = dataKegiatanDesaTerfilter().filter(i => i.tanggal === kunci);
+      const p = kunci.split('-');
+      const judulTgl = Number(p[2]) + ' ' + NAMA_BULAN_ID[Number(p[1])-1] + ' ' + p[0];
+      box.style.display = 'block';
+      if (!items.length) {
+        box.innerHTML = `<div class="fw-bold"><i class="bi bi-calendar3 me-1"></i>${judulTgl}</div>
+          <div class="text-muted small mt-1">Tidak ada kegiatan desa pada tanggal ini.</div>
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 mt-2 no-print" onclick="bukaFormKegiatanDesa('${kunci}')"><i class="bi bi-plus-lg me-1"></i>Tambah Kegiatan di Tanggal Ini</button>`;
+        return;
+      }
+      box.innerHTML = `<div class="fw-bold mb-2"><i class="bi bi-calendar3 me-1"></i>${judulTgl} — ${items.length} kegiatan desa</div>` + items.map(item => {
+        const url = linkGoogleKalenderDesa(item);
+        return `
+        <div class="border rounded-3 bg-white p-3 mb-2">
+          <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan || '-')}</div>
+            <span class="badge" style="background:#c2185b">Desa ${escapeHtml(item.desa || '-')}</span>
+          </div>
+          <div class="small text-muted mt-1">
+            <div><strong>Tanggal:</strong> ${escapeHtml(item.tanggal || '-')} &middot; <strong>Jam:</strong> ${escapeHtml(item.jam || 'Seharian')}</div>
+            <div><strong>Tempat:</strong> ${escapeHtml(item.tempat || '-')}</div>
+            <div><strong>Keterangan:</strong> ${escapeHtml(item.keterangan || '-')}</div>
+            <div><strong>Dibuat oleh:</strong> ${escapeHtml(item.dibuatOleh || '-')}</div>
+          </div>
+          <div class="d-flex gap-2 flex-wrap mt-2 no-print">
+            ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" style="font-size:0.75rem"><i class="bi bi-calendar-plus me-1"></i>Tambah ke Google Kalender</a>` : ''}
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="editKegiatanDesa('${escapeHtml(item.id)}')"><i class="bi bi-pencil me-1"></i>Ubah</button>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="hapusKegiatanDesa('${escapeHtml(item.id)}')"><i class="bi bi-trash me-1"></i>Hapus</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function bukaFormKegiatanDesa(tanggal) {
+      if (!bisaLihatKalenderDesa()) return;
+      siapkanKalenderDesa();
+      document.getElementById('kdId').value = '';
+      document.getElementById('kdNama').value = '';
+      document.getElementById('kdTanggal').value = tanggal || kunciTanggalKalender(new Date());
+      document.getElementById('kdJam').value = '';
+      document.getElementById('kdTempat').value = '';
+      document.getElementById('kdKeterangan').value = '';
+      if (currentUser.role === 'Admin') {
+        const f = filterDesaTerpilih();
+        if (f) document.getElementById('kdDesa').value = f;
+      }
+      document.getElementById('formKegiatanDesaJudul').textContent = 'Tambah Kegiatan Desa' +
+        (currentUser.role === 'Koordinator Desa' ? ' ' + (currentUser.desa || '') : '');
+      document.getElementById('formKegiatanDesaInfo').textContent = '';
+      const form = document.getElementById('formKegiatanDesa');
+      form.style.display = 'block';
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('kdNama').focus();
+    }
+    function editKegiatanDesa(id) {
+      const item = kegiatanDesaData.find(i => i.id === id);
+      if (!item) return;
+      bukaFormKegiatanDesa(item.tanggal);
+      document.getElementById('kdId').value = item.id;
+      document.getElementById('kdNama').value = item.namaKegiatan || '';
+      document.getElementById('kdJam').value = item.jam || '';
+      document.getElementById('kdTempat').value = item.tempat || '';
+      document.getElementById('kdKeterangan').value = item.keterangan || '';
+      if (currentUser.role === 'Admin') document.getElementById('kdDesa').value = item.desa || '';
+      document.getElementById('formKegiatanDesaJudul').textContent = 'Ubah Kegiatan Desa ' + (item.desa || '');
+    }
+    function tutupFormKegiatanDesa() {
+      const form = document.getElementById('formKegiatanDesa');
+      if (form) form.style.display = 'none';
+    }
+    function simpanKegiatanDesa(event) {
+      event.preventDefault();
+      if (!bisaLihatKalenderDesa()) return false;
+      const payload = {
+        id: document.getElementById('kdId').value,
+        namaKegiatan: document.getElementById('kdNama').value.trim(),
+        tanggal: document.getElementById('kdTanggal').value,
+        jam: document.getElementById('kdJam').value,
+        tempat: document.getElementById('kdTempat').value.trim(),
+        keterangan: document.getElementById('kdKeterangan').value.trim(),
+        desa: currentUser.role === 'Admin' ? document.getElementById('kdDesa').value : (currentUser.desa || '')
+      };
+      const info = document.getElementById('formKegiatanDesaInfo');
+      const btn = document.getElementById('btnSimpanKegiatanDesa');
+      btn.disabled = true;
+      if (info) info.textContent = 'Menyimpan kegiatan desa...';
+      google.script.run.withSuccessHandler(function(res) {
+        btn.disabled = false;
+        tutupFormKegiatanDesa();
+        kalenderDesaTerpilih = payload.tanggal;
+        const p = payload.tanggal.split('-').map(Number);
+        kalenderDesaCursor = new Date(p[0], p[1] - 1, 1);
+        muatKegiatanDesa();
+        const info2 = document.getElementById('kalenderDesaInfo');
+        if (info2) info2.innerHTML = '<span class="text-success fw-semibold">' + escapeHtml(res && res.message ? res.message : 'Kegiatan desa tersimpan.') + '</span>';
+      }).withFailureHandler(function(err) {
+        btn.disabled = false;
+        if (info) info.innerHTML = '<span class="text-danger">' + escapeHtml(err && err.message ? err.message : 'Gagal menyimpan.') + '</span>';
+      }).saveKegiatanDesa(payload, authToken);
+      return false;
+    }
+    function hapusKegiatanDesa(id) {
+      if (!bisaLihatKalenderDesa()) return;
+      const item = kegiatanDesaData.find(i => i.id === id);
+      if (!confirm('Hapus kegiatan desa "' + (item ? item.namaKegiatan : '') + '"?')) return;
+      google.script.run.withSuccessHandler(function() { muatKegiatanDesa(); })
+        .withFailureHandler(function(err) { alert(err && err.message ? err.message : 'Gagal menghapus.'); })
+        .deleteKegiatanDesa(authToken, id);
+    }
+    function ambilInfoLanggananDesa(sukses, gagal) {
+      siapkanKalenderDesa();
+      google.script.run.withSuccessHandler(sukses).withFailureHandler(gagal)
+        .getInfoLanggananKalenderDesa(authToken, filterDesaTerpilih());
+    }
+    function pesanLanggananDesaGagal(err) {
+      const info = document.getElementById('langgananDesaInfo');
+      if (info) info.innerHTML = '<span class="text-danger">Langganan kalender desa belum bisa dibuat: ' +
+        escapeHtml(err && err.message ? err.message : 'backend belum diperbarui') +
+        '. Perlu paste &amp; deploy Kode-api.gs terbaru, lalu coba lagi.</span>';
+    }
+    function ikutiKalenderDesa() {
+      if (!bisaLihatKalenderDesa()) return;
+      const info = document.getElementById('langgananDesaInfo');
+      if (info) info.textContent = 'Menyiapkan link langganan kalender desa...';
+      const jendela = window.open('', '_blank');
+      ambilInfoLanggananDesa(function(res) {
+        if (info) info.innerHTML = 'Membuka Google Kalender untuk kalender <strong>' +
+          escapeHtml(res && res.desa ? 'Desa ' + res.desa : 'Semua Desa') +
+          '</strong> — klik &quot;Tambahkan&quot;/&quot;Ya&quot; di sana. Kegiatan desa akan muncul &amp; ter-update otomatis.';
+        if (jendela) jendela.location.href = res.subscribeUrl;
+        else window.open(res.subscribeUrl, '_blank');
+      }, function(err) { if (jendela) jendela.close(); pesanLanggananDesaGagal(err); });
+    }
+    function salinLinkIcsDesa() {
+      if (!bisaLihatKalenderDesa()) return;
+      const info = document.getElementById('langgananDesaInfo');
+      if (info) info.textContent = 'Menyiapkan link kalender desa (.ics)...';
+      ambilInfoLanggananDesa(function(res) {
+        const selesai = () => { if (info) info.innerHTML = 'Link kalender desa (.ics) <strong>' +
+          escapeHtml(res.desa ? 'Desa ' + res.desa : 'Semua Desa') + '</strong> tersalin. Tempel di Google Kalender (Pengaturan &gt; Tambahkan kalender &gt; Dari URL) atau aplikasi kalender lain. Jangan dibagikan ke publik.'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(res.icsUrl).then(selesai, () => { window.prompt('Salin link kalender desa (.ics) ini:', res.icsUrl); selesai(); });
+        } else {
+          window.prompt('Salin link kalender desa (.ics) ini:', res.icsUrl); selesai();
+        }
+      }, pesanLanggananDesaGagal);
     }
 
     // --- GRAFIK LAPORAN PER DESA (agregat, semua role boleh lihat) ---
