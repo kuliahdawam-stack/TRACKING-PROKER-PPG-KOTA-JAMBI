@@ -187,14 +187,14 @@
     <div class="card auth-card p-4 p-sm-5">
       <div class="text-center mb-4">
         <img src="https://lh3.googleusercontent.com/d/175B42X8yzWjPwCOmw6bMa2kt5P-mvJcb" alt="Logo PPG" style="width: 56px; height: 56px; object-fit: contain;" class="mb-2">
-        <h3 class="fw-bold text-dark fs-4">Daftar Akun PPG Daerah</h3>
+        <h3 class="fw-bold text-dark fs-4">Daftar Akun</h3>
         <p class="text-muted small">Verifikasi kode OTP dari Gmail &mdash; akun langsung aktif, tanpa persetujuan Admin</p>
       </div>
       <div id="register-alert" class="alert alert-danger d-none py-2 small" role="alert"></div>
       <form id="registerForm" onsubmit="handleRegister(event)">
-        <div class="mb-3">
-          <label class="form-label small fw-semibold text-secondary">Nama Lengkap</label>
-          <input type="text" id="regNama" class="form-control bg-light border-0" required placeholder="Nama sesuai data diri">
+        <div class="mb-3" id="wrapperRegNama" style="display:block;">
+          <label class="form-label small fw-semibold text-secondary" for="regNama">Nama Lengkap</label>
+          <input type="text" id="regNama" name="namaLengkap" class="form-control bg-light border-0" required autocomplete="name" placeholder="Nama sesuai data diri" style="display:block;">
         </div>
         <div class="mb-3">
           <label class="form-label small fw-semibold text-secondary">Email Gmail (kode OTP dikirim ke sini)</label>
@@ -3458,7 +3458,7 @@
            window.location.hostname === 'localhost' ||
            window.location.hostname === '127.0.0.1')) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('sw.js').catch(function () {
+          navigator.serviceWorker.register('sw.js?v=4', { updateViaCache: 'none' }).then(function (reg) { return reg.update(); }).catch(function () {
             // PWA bersifat tambahan; aplikasi tetap jalan tanpa service worker.
           });
         });
