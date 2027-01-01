@@ -125,7 +125,30 @@
     .kalender-label{display:block;margin-top:4px;font-size:.65rem;font-weight:700;line-height:1.25;border-radius:8px;padding:3px 6px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .kalender-label.terlaksana{background:#198754}.kalender-label.tidak{background:#dc3545}.kalender-label.belum{background:#1e88e5}.kalender-label.desa{background:#c2185b}
     .kalender-lebih{font-size:.65rem;font-weight:700;color:#1565c0;margin-top:3px;display:block}
-    @media(max-width:640px){.kalender-sel{min-height:64px;padding:4px}.kalender-label{font-size:.55rem;padding:2px 4px}}
+    @media(max-width:767.98px){
+      /* HP: kartu & kalender ringkas, tidak melebar */
+      #viewChart .card-custom,#viewProker .card-custom{padding:14px!important}
+      .kalender-grid{gap:3px}
+      .kalender-hari{font-size:.6rem;padding:2px 0}
+      .kalender-sel{min-height:52px;padding:3px;border-radius:10px;overflow:hidden}
+      .kalender-tgl{font-size:.72rem}
+      .kalender-label{font-size:.5rem;line-height:1.15;padding:2px 3px;margin-top:2px;border-radius:5px}
+      .kalender-lebih{font-size:.52rem;margin-top:2px}
+      .kalender-nav{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px}
+      .kalender-nav .btn{font-size:.68rem;padding:5px 8px;white-space:nowrap}
+      .kalender-judul{font-size:.92rem;line-height:1.2}
+      #panelLanggananKalender select,#panelKalenderDesa select{width:100%!important;min-width:0!important}
+      #panelLanggananKalender .btn,#panelKalenderDesa .btn{flex:1 1 auto}
+      /* Tabel rencana & agenda jadi kartu bertumpuk */
+      .tabel-kartu{min-width:0!important;width:100%}
+      .tabel-kartu thead{display:none}
+      .tabel-kartu,.tabel-kartu tbody,.tabel-kartu tr,.tabel-kartu td{display:block;width:100%}
+      .tabel-kartu tr{border:1px solid var(--line);border-radius:16px;background:#fbfdff;padding:8px 12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(21,101,192,.06)}
+      .tabel-kartu td{border:none!important;padding:5px 0!important;text-align:left!important;overflow-wrap:anywhere}
+      .tabel-kartu td[data-label]::before{content:attr(data-label);display:block;font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#7a8ca3;margin-bottom:2px}
+      .tabel-kartu td[colspan]{text-align:center!important}
+      .tabel-kartu td .btn{white-space:normal}
+    }
     .print-kop{display:none}
     .mobile-navbar{display:none;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);padding:10px 14px;border:1px solid var(--line);border-radius:20px;margin:12px 12px 0;align-items:center;justify-content:space-between;position:sticky;top:12px;z-index:1030;box-shadow:0 10px 28px rgba(21,101,192,.10)}
     #pwaInstallWrap{position:fixed;right:16px;bottom:16px;z-index:1035;max-width:min(360px,calc(100vw - 32px))}
@@ -419,7 +442,7 @@
             </div>
           </div>
           <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" style="font-size: 0.85rem; min-width: 800px;">
+            <table class="table table-hover align-middle mb-0 tabel-kartu" id="tabelRencanaKegiatan" style="font-size: 0.85rem;">
               <thead class="table-light text-secondary">
                 <tr>
                   <th class="ps-3 py-3">#</th>
@@ -445,7 +468,7 @@
 
       <!-- TAB 2: GRAFIK & KALENDER (REVISI 1: FILTER BULAN & TAHUN ROBUST) -->
       <div id="viewChart" style="display: none;">
-        <div class="card card-custom p-4 mb-4 border-start border-success border-4">
+        <div class="card card-custom p-4 mb-4 border-start border-success border-4" id="kartuKalenderBidang">
           <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div>
               <h5 class="fw-bold text-dark mb-1"><i class="bi bi-calendar-event text-success me-2"></i>Kalender & Pengingat Jadwal Proker</h5>
@@ -567,7 +590,7 @@
             <div id="kalenderDetail" class="alert alert-light border rounded-3 mt-3 mb-0" style="display:none;"></div>
           </div>
           <div class="table-responsive" id="tabelAgendaKalender">
-            <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 0.85rem;">
+            <table class="table table-sm table-bordered align-middle mb-0 tabel-kartu" id="tabelAgendaKegiatan" style="font-size: 0.85rem;">
               <thead class="table-light text-secondary">
                 <tr>
                   <th class="ps-3 py-2">Waktu Pelaksanaan</th>
@@ -648,13 +671,13 @@
           <div id="kalenderDesaDetail" class="alert alert-light border rounded-3 mt-3 mb-0" style="display:none;"></div>
         </div>
 
-        <div class="card card-custom p-4 mb-4">
+        <div class="card card-custom p-4 mb-4" id="kartuGrafikStatus">
           <h5 class="fw-bold mb-2">Grafik Status Pelaksanaan Kegiatan</h5>
           <p class="text-muted small mb-4">Perbandingan status Terlaksana, Tidak Terlaksana, dan Belum.</p>
           <div id="evalChart" style="width: 100%; height: 350px;"></div>
         </div>
 
-        <div class="card card-custom p-4 mb-4">
+        <div class="card card-custom p-4 mb-4" id="kartuGrafikBidang">
           <h5 class="fw-bold mb-2">Grafik Ketercapaian Gabungan per Bidang</h5>
           <p class="text-muted small mb-4">Statistik rincian status program kerja di setiap bidang / divisi.</p>
           <div id="evalChartBidang" style="width: 100%; height: 400px;"></div>
@@ -2122,6 +2145,11 @@
     // Tabel Rencana & LPJ hanya Admin & PJ Bidang.
     // Anggota Bidang & Koordinator Desa hanya kalender + grafik.
     function bisaLihatTabelProker() { return bisaEditProker(); }
+    // Kalender PPG bidang: Admin, PJ & Anggota. Koordinator Desa hanya
+    // kalender desa + grafik laporan desa.
+    function bisaLihatKalenderBidang() {
+      return currentUser && currentUser.role !== 'Koordinator Desa';
+    }
     // Kalender Kegiatan Desa hanya Admin & Koordinator Desa.
     function bisaLihatKalenderDesa() {
       return currentUser && (currentUser.role === 'Admin' || currentUser.role === 'Koordinator Desa');
@@ -2197,6 +2225,11 @@
       if (tabelAgenda) tabelAgenda.style.display = bolehEdit ? '' : 'none';
       const panelKalDesa = document.getElementById('panelKalenderDesa');
       if (panelKalDesa) panelKalDesa.style.display = bisaLihatKalenderDesa() ? '' : 'none';
+      const lihatKalBidang = bisaLihatKalenderBidang();
+      ['kartuKalenderBidang', 'kartuGrafikStatus', 'kartuGrafikBidang'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = lihatKalBidang ? '' : 'none';
+      });
       const wadahTambah = document.getElementById('actionAddWrapper');
       if (wadahTambah) wadahTambah.style.display = bolehEdit ? '' : 'none';
       document.querySelectorAll('.btn-tambah-proker').forEach(b => b.style.display = bolehEdit ? '' : 'none');
@@ -2378,17 +2411,17 @@
 
         html += `
           <tr>
-            <td class="ps-3">${index + 1}</td>
-            <td><div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan)}</div></td>
-            <td><span class="badge bg-light text-dark border">${escapeHtml(item.bidang)}</span></td>
-            <td><div>${escapeHtml(item.peserta)}</div><small class="text-muted">${escapeHtml(item.tempat)}</small></td>
-            <td>${escapeHtml(item.sasaran)}</td>
-            <td><small>${escapeHtml(item.bulanPelaksanaan ? item.bulanPelaksanaan.replace('T', ' ') : '-')}</small></td>
-            <td class="fw-semibold text-primary">${budget}</td>
-            <td><span class="badge ${evalBadge}">${escapeHtml(item.evaluasi || 'Belum Terlaksana')}</span></td>
-            <td><small class="text-muted">${escapeHtml(item.hambatan) || '-'}</small></td>
-            <td>${lpjDisplay}</td>
-            <td class="text-end pe-3 no-print text-nowrap">${bisaEditProker() ? `
+            <td class="ps-3" data-label="No">${index + 1}</td>
+            <td data-label="Rencana Kegiatan"><div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan)}</div></td>
+            <td data-label="Bidang"><span class="badge bg-light text-dark border">${escapeHtml(item.bidang)}</span></td>
+            <td data-label="Peserta / Tempat"><div>${escapeHtml(item.peserta)}</div><small class="text-muted">${escapeHtml(item.tempat)}</small></td>
+            <td data-label="Sasaran / Tujuan">${escapeHtml(item.sasaran)}</td>
+            <td data-label="Waktu Pelaksanaan"><small>${escapeHtml(item.bulanPelaksanaan ? item.bulanPelaksanaan.replace('T', ' ') : '-')}</small></td>
+            <td class="fw-semibold text-primary" data-label="Biaya">${budget}</td>
+            <td data-label="Evaluasi"><span class="badge ${evalBadge}">${escapeHtml(item.evaluasi || 'Belum Terlaksana')}</span></td>
+            <td data-label="Hambatan"><small class="text-muted">${escapeHtml(item.hambatan) || '-'}</small></td>
+            <td data-label="LPJ">${lpjDisplay}</td>
+            <td class="text-end pe-3 no-print" data-label="Aksi">${bisaEditProker() ? `
               <button class="btn btn-sm btn-success rounded-pill px-2 py-1 me-1" onclick="openModalEvaluasiProker(${item.rowIndex})" title="Konfirmasi Kegiatan, Evaluasi &amp; LPJ"><i class="bi bi-clipboard-check me-1"></i>Konfirmasi</button>
               <button class="btn btn-sm btn-light text-primary me-1 rounded-3" onclick="openModalEditProker(${item.rowIndex})" title="Edit Rencana"><i class="bi bi-pencil-square"></i></button>
               <button class="btn btn-sm btn-light text-danger rounded-3" onclick="hapusProker(${item.rowIndex})" title="Hapus"><i class="bi bi-trash"></i></button>` :
@@ -2619,6 +2652,7 @@
     }
 
     function renderEvalChart() {
+      if (!bisaLihatKalenderBidang()) { muatGrafikDesa(); return; }
       const pakaiDataKalender = function(prokersData) {
         rawCalendarProkers = prokersData || [];
         if (bisaLihatTabelProker()) allProkers = rawCalendarProkers;
@@ -2645,6 +2679,7 @@
 
     // REVISI 1: FILTER BULAN, TAHUN, DAN BIDANG (KHUSUS ADMIN)
     function applyCalendarFilter(resetHalaman) {
+      if (!bisaLihatKalenderBidang()) return;
       if (resetHalaman) resetHalamanPagination('calendar');
       const tbody = document.getElementById('calendarTableBody');
       const badge = document.getElementById('calendarUserBadge');
@@ -2716,13 +2751,13 @@
 
         html += `
           <tr>
-            <td class="ps-3 fw-bold text-success"><i class="bi bi-calendar-check me-1"></i>${escapeHtml(waktuFormatted)}</td>
-            <td><div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan)}</div><div class="text-muted" style="font-size: 0.7rem;">ID: ${item.id}</div><div class="mt-1">${tombolGoogleKalender(item, true)}</div></td>
-            <td><span class="badge bg-light text-dark border">${escapeHtml(item.bidang)}</span></td>
-            <td><small><strong>Tempat:</strong> ${escapeHtml(item.tempat)} | <strong>Sasaran:</strong> ${escapeHtml(item.sasaran)}</small></td>
-            <td><span class="badge ${evalBadge}">${escapeHtml(item.evaluasi || 'Belum Terlaksana')}</span></td>
-            <td class="text-center">${waButton}</td>
-            <td class="text-center text-nowrap">${konfirmasiButton}</td>
+            <td class="ps-3 fw-bold text-success" data-label="Waktu Pelaksanaan"><i class="bi bi-calendar-check me-1"></i>${escapeHtml(waktuFormatted)}</td>
+            <td data-label="Nama Kegiatan"><div class="fw-bold text-dark">${escapeHtml(item.namaKegiatan)}</div><div class="text-muted" style="font-size: 0.7rem;">ID: ${item.id}</div><div class="mt-1">${tombolGoogleKalender(item, true)}</div></td>
+            <td data-label="Bidang"><span class="badge bg-light text-dark border">${escapeHtml(item.bidang)}</span></td>
+            <td data-label="Tempat & Sasaran"><small><strong>Tempat:</strong> ${escapeHtml(item.tempat)} | <strong>Sasaran:</strong> ${escapeHtml(item.sasaran)}</small></td>
+            <td data-label="Status Evaluasi"><span class="badge ${evalBadge}">${escapeHtml(item.evaluasi || 'Belum Terlaksana')}</span></td>
+            <td class="text-center" data-label="Kirim WA PJ">${waButton}</td>
+            <td class="text-center" data-label="Konfirmasi / LPJ">${konfirmasiButton}</td>
           </tr>
         `;
       });
@@ -2915,6 +2950,7 @@
       }
     }
     function ambilInfoLangganan(sukses, gagal) {
+      if (!bisaLihatKalenderBidang()) { gagal(new Error('Kalender PPG bidang tidak ditampilkan untuk Koordinator Desa.')); return; }
       siapkanPilihanLangganan();
       const sel = document.getElementById('langgananBidang');
       const bidang = sel ? sel.value : '';
@@ -3292,6 +3328,7 @@
     }
 
     function drawCharts() {
+      if (!bisaLihatKalenderBidang()) return;
       const dataForCharts = (rawCalendarProkers && rawCalendarProkers.length > 0) ? rawCalendarProkers : allProkers;
       const terlaksana = dataForCharts.filter(d => d.evaluasi && d.evaluasi.toLowerCase() === 'terlaksana').length;
       const tidakTerlaksana = dataForCharts.filter(d => d.evaluasi && d.evaluasi.toLowerCase() === 'tidak terlaksana').length;
