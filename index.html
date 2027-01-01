@@ -143,7 +143,7 @@
         </div>
         <div class="mb-4" id="wrapperRegDesa" style="display:none;">
           <label class="form-label small fw-semibold text-secondary">Nama Desa</label>
-          <input type="text" id="regDesa" class="form-control bg-light border-0" placeholder="Contoh: Desa Mendalo">
+          <select id="regDesa" class="form-select bg-light border-0"><option value="" disabled selected>Pilih Desa...</option><option value="Pelita">Pelita</option><option value="Pasir Putih">Pasir Putih</option><option value="Kota Baru">Kota Baru</option><option value="Telanai">Telanai</option><option value="Puwodadi">Puwodadi</option><option value="Tungkal">Tungkal</option></select>
         </div>
         <div class="mb-4" id="wrapperRegBidang">
           <label class="form-label small fw-semibold text-secondary">Bidang / Divisi</label>
@@ -776,34 +776,26 @@
       <!-- TAB: LAPORAN KEGIATAN DESA -->
       <div id="viewDesa" style="display: none;">
         <div class="card card-custom p-4 mb-4">
-          <h5 class="fw-bold mb-2"><i class="bi bi-house-heart-fill text-success me-2"></i>Laporan Kegiatan Desa (Template)</h5>
-          <p class="small text-muted">Semua desa memakai template yang sama. Laporan bisa berupa <b>Pengajian</b>, <b>Kegiatan</b>, atau <b>Absensi</b> — laporkan target kurikulum, capaian kurikulum, jumlah hadir, dan jumlah target peserta; persentase kehadiran dihitung otomatis. Unduh template, isi di Excel/Google Sheets, simpan sebagai CSV, lalu input kembali di sini, atau isi form manual di bawah.</p>
+          <h5 class="fw-bold mb-2"><i class="bi bi-house-heart-fill text-success me-2"></i>Laporan Kegiatan Desa</h5>
+          <p class="small text-muted">Cukup kirim file laporan. Unduh template resmi (PDF/Word) berisi <b>Agenda, Pembahasan, Permasalahan, dan Solusi</b>, isi, lalu kirim kembali file-nya di sini. Desa: Pelita, Pasir Putih, Kota Baru, Telanai, Puwodadi, Tungkal.</p>
           <div class="row g-3 align-items-end">
-            <div class="col-md-3"><label class="form-label small fw-semibold">Bulan Laporan</label><select id="desaBulan" class="form-select bg-light border-0"></select></div>
+            <div class="col-md-2"><label class="form-label small fw-semibold">Bulan Laporan</label><select id="desaBulan" class="form-select bg-light border-0"></select></div>
             <div class="col-md-2"><label class="form-label small fw-semibold">Tahun</label><input type="number" id="desaTahun" class="form-control bg-light border-0" min="2020" max="2100"></div>
-            <div class="col-md-3" id="wrapperDesaNama"><label class="form-label small fw-semibold">Nama Desa</label><input type="text" id="desaNama" class="form-control bg-light border-0" placeholder="Nama desa"></div>
-            <div class="col-md-4 d-flex gap-2 flex-wrap">
-              <button type="button" class="btn btn-outline-success rounded-pill px-3 fw-semibold" onclick="unduhTemplateDesa()"><i class="bi bi-download me-1"></i>Unduh Template</button>
-              <label class="btn btn-success rounded-pill px-3 fw-semibold mb-0"><i class="bi bi-upload me-1"></i>Input Template<input type="file" id="fileTemplateDesa" accept=".csv,text/csv" class="d-none" onchange="handleTemplateDesa(event)"></label>
+            <div class="col-md-3" id="wrapperDesaNama"><label class="form-label small fw-semibold">Nama Desa</label><select id="desaNama" class="form-select bg-light border-0"><option value="Pelita">Pelita</option><option value="Pasir Putih">Pasir Putih</option><option value="Kota Baru">Kota Baru</option><option value="Telanai">Telanai</option><option value="Puwodadi">Puwodadi</option><option value="Tungkal">Tungkal</option></select></div>
+            <div class="col-md-5 d-flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-outline-danger rounded-pill px-3 fw-semibold" onclick="unduhTemplateDesaPdf()"><i class="bi bi-filetype-pdf me-1"></i>Unduh Template PDF</button>
+              <button type="button" class="btn btn-outline-primary rounded-pill px-3 fw-semibold" onclick="unduhTemplateDesaWord()"><i class="bi bi-filetype-doc me-1"></i>Unduh Template Word</button>
             </div>
           </div>
-          <div id="pratinjauDesa" class="mt-4"></div>
           <hr class="my-4">
-          <h6 class="fw-bold mb-3">Input Manual Laporan Desa</h6>
-          <div class="row g-3">
-            <div class="col-md-3"><label class="form-label small fw-semibold">Jenis Laporan</label>
-              <select id="manualJenis" class="form-select bg-light border-0"><option>Pengajian</option><option>Kegiatan</option><option>Absensi</option></select></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">Tanggal</label><input type="date" id="manualTanggal" class="form-control bg-light border-0"></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">Nama Kegiatan</label><input type="text" id="manualNama" class="form-control bg-light border-0" placeholder="mis. Pengajian Rutin"></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">Tempat</label><input type="text" id="manualTempat" class="form-control bg-light border-0"></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">Target Kurikulum</label><input type="text" id="manualTargetKurikulum" class="form-control bg-light border-0" placeholder="mis. Bab 5 / Juz 30"></div>
-            <div class="col-md-3"><label class="form-label small fw-semibold">Capaian Kurikulum</label><input type="text" id="manualCapaianKurikulum" class="form-control bg-light border-0" placeholder="mis. Selesai Bab 5"></div>
-            <div class="col-md-2"><label class="form-label small fw-semibold">Jumlah Hadir</label><input type="number" id="manualHadir" class="form-control bg-light border-0" min="0" oninput="hitungPersenManual()"></div>
-            <div class="col-md-2"><label class="form-label small fw-semibold">Jumlah Target Peserta</label><input type="number" id="manualTargetPeserta" class="form-control bg-light border-0" min="0" oninput="hitungPersenManual()"></div>
-            <div class="col-md-2"><label class="form-label small fw-semibold">Persentase Kehadiran</label><input type="text" id="manualPersen" class="form-control bg-light border-0" readonly placeholder="otomatis"></div>
-            <div class="col-md-9"><label class="form-label small fw-semibold">Keterangan</label><input type="text" id="manualKeterangan" class="form-control bg-light border-0"></div>
-            <div class="col-md-3 d-flex align-items-end"><button type="button" class="btn btn-outline-success rounded-pill px-4 fw-semibold w-100" onclick="tambahManualDesa()"><i class="bi bi-plus-circle me-1"></i>Tambah ke Pratinjau</button></div>
-          </div>
+          <h6 class="fw-bold mb-3">Kirim Laporan</h6>
+          <form id="formKirimDesa" onsubmit="kirimLaporanDesa(event)">
+            <div class="row g-3 align-items-end">
+              <div class="col-md-5"><label class="form-label small fw-semibold">Judul / Agenda Ringkas</label><input type="text" id="desaJudul" class="form-control bg-light border-0" maxlength="200" required placeholder="mis. Pengajian Rutin &amp; Evaluasi Kurikulum"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">File Laporan (PDF/Word, maks 10 MB)</label><input type="file" id="desaFile" class="form-control bg-light border-0" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required></div>
+              <div class="col-md-3"><button type="submit" id="btnKirimDesa" class="btn btn-success rounded-pill px-4 fw-semibold w-100"><i class="bi bi-send me-1"></i>Kirim Laporan</button></div>
+            </div>
+          </form>
         </div>
         <div class="card card-custom p-4">
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -811,14 +803,13 @@
             <div class="d-flex gap-2 flex-wrap">
               <select id="filterDesaBulan" class="form-select form-select-sm" style="width:auto" onchange="muatLaporanDesa()"></select>
               <input type="number" id="filterDesaTahun" class="form-control form-control-sm" style="width:100px" placeholder="Tahun" onchange="muatLaporanDesa()">
-              <select id="filterDesaJenis" class="form-select form-select-sm" style="width:auto" onchange="muatLaporanDesa()"><option value="">Semua Jenis</option><option>Pengajian</option><option>Kegiatan</option><option>Absensi</option></select>
-              <input type="text" id="filterDesaNama" class="form-control form-control-sm" style="width:160px" placeholder="Filter desa (admin)" onchange="muatLaporanDesa()">
+              <select id="filterDesaNama" class="form-select form-select-sm" style="width:auto" onchange="muatLaporanDesa()"><option value="">Semua Desa</option><option value="Pelita">Pelita</option><option value="Pasir Putih">Pasir Putih</option><option value="Kota Baru">Kota Baru</option><option value="Telanai">Telanai</option><option value="Puwodadi">Puwodadi</option><option value="Tungkal">Tungkal</option></select>
             </div>
           </div>
           <div id="ringkasanDesa" class="mb-3"></div>
-          <div class="table-responsive"><table class="table table-hover align-middle mb-0" style="font-size:.9rem;min-width:1180px">
-            <thead class="table-light"><tr><th>Bulan</th><th>Desa</th><th>Jenis</th><th>Tanggal</th><th>Kegiatan</th><th>Tempat</th><th>Target Kurikulum</th><th>Capaian Kurikulum</th><th>Hadir / Target</th><th>Kehadiran</th><th>Keterangan</th><th>Koordinator</th></tr></thead>
-            <tbody id="daftarLaporanDesa"><tr><td colspan="12" class="text-center text-muted py-3">Memuat...</td></tr></tbody>
+          <div class="table-responsive"><table class="table table-hover align-middle mb-0" style="font-size:.9rem;min-width:820px">
+            <thead class="table-light"><tr><th>Bulan</th><th>Desa</th><th>Judul / Agenda</th><th>File Laporan</th><th>Koordinator</th><th>Waktu Kirim</th></tr></thead>
+            <tbody id="daftarLaporanDesa"><tr><td colspan="6" class="text-center text-muted py-3">Memuat...</td></tr></tbody>
           </table></div>
         </div>
       </div>
@@ -1049,7 +1040,7 @@
             <div class="mb-3"><label class="form-label fw-semibold small">Password (Kosongkan jika tidak ingin mengubah)</label><div class="input-group"><input type="password" class="form-control bg-light border-0" id="userPassword" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="toggleLihatPassword('userPassword', this)" title="Tampilkan/sembunyikan password" aria-label="Tampilkan atau sembunyikan password"><i class="bi bi-eye"></i></button></div></div>
             <div class="mb-3"><label class="form-label fw-semibold small">No. WhatsApp</label><input type="text" class="form-control bg-light border-0" id="userNoWa" required placeholder="081234567890"></div>
             <div class="mb-3"><label class="form-label fw-semibold small">Role</label><select class="form-select bg-light border-0" id="userRoleSelect" onchange="toggleBidangSelect()"><option value="PJ">PJ</option><option value="Koordinator Desa">Koordinator Desa</option><option value="Admin">Admin</option></select></div>
-            <div class="mb-3" id="wrapperDesaUser" style="display:none;"><label class="form-label fw-semibold small">Nama Desa</label><input type="text" class="form-control bg-light border-0" id="userDesa" placeholder="Contoh: Desa Mendalo"></div>
+            <div class="mb-3" id="wrapperDesaUser" style="display:none;"><label class="form-label fw-semibold small">Nama Desa</label><select class="form-select bg-light border-0" id="userDesa"><option value="" disabled selected>Pilih Desa...</option><option value="Pelita">Pelita</option><option value="Pasir Putih">Pasir Putih</option><option value="Kota Baru">Kota Baru</option><option value="Telanai">Telanai</option><option value="Puwodadi">Puwodadi</option><option value="Tungkal">Tungkal</option></select></div>
             <div class="mb-3" id="wrapperBidangUser">
               <label class="form-label fw-semibold small">Bidang</label>
               <select class="form-select bg-light border-0" id="userBidang">
@@ -1183,7 +1174,7 @@
       'buatJadwalPengingatEmail',
       'batalkanJadwalPengingatEmail',
       'kirimJadwalPengingatEmailSekarang',
-      'saveLaporanBulanan', 'getLaporanBulanan', 'saveLaporanDesa', 'getLaporanDesa'
+      'saveLaporanBulanan', 'getLaporanBulanan', 'saveLaporanDesa', 'saveLaporanDesaFile', 'getLaporanDesaFile', 'getLaporanDesa'
       ];
       function buatRunner(sukses, gagal) {
         var runner = {
@@ -2958,7 +2949,6 @@
 
     // --- LAPORAN BULANAN BIDANG & LAPORAN DESA ---
     const NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-    let barisTemplateDesa = [];
     function opsiBulanHtml(semua) {
       return (semua ? '<option value="">Semua Bulan</option>' : '') +
         NAMA_BULAN.map((b, i) => `<option value="${i + 1}">${b}</option>`).join('');
@@ -3011,6 +3001,14 @@
           tahun: document.getElementById('filterLapTahun').value,
           bidang: document.getElementById('filterLapBidang').value });
     }
+    const DAFTAR_DESA = ['Pelita', 'Pasir Putih', 'Kota Baru', 'Telanai', 'Puwodadi', 'Tungkal'];
+    function pastikanOpsiDesa(select, nilai) {
+      if (nilai && ![...select.options].some(o => o.value === nilai)) {
+        const o = document.createElement('option'); o.value = nilai; o.textContent = nilai + ' (lama)';
+        select.appendChild(o);
+      }
+      if (nilai) select.value = nilai;
+    }
     function siapkanFormDesa() {
       const kini = new Date();
       document.getElementById('desaBulan').innerHTML = opsiBulanHtml(false);
@@ -3018,169 +3016,163 @@
       document.getElementById('desaTahun').value = kini.getFullYear();
       document.getElementById('filterDesaBulan').innerHTML = opsiBulanHtml(true);
       const kd = currentUser.role === 'Koordinator Desa';
-      document.getElementById('desaNama').value = kd ? (currentUser.desa || '') : '';
-      document.getElementById('desaNama').readOnly = kd;
+      const sel = document.getElementById('desaNama');
+      pastikanOpsiDesa(sel, kd ? (currentUser.desa || '') : sel.value);
+      sel.disabled = kd;
       document.getElementById('filterDesaNama').style.display = kd ? 'none' : 'block';
     }
-    function persenHadir(hadir, target) {
-      const hd = parseFloat(hadir), tg = parseFloat(target);
-      if (isNaN(hd) || isNaN(tg) || tg <= 0) return '';
-      return Math.round((hd / tg) * 1000) / 10;
+    function kopTemplateDesa() {
+      const desa = document.getElementById('desaNama').value || (currentUser.desa || '........');
+      const bulan = NAMA_BULAN[(+document.getElementById('desaBulan').value) - 1] || '........';
+      const tahun = document.getElementById('desaTahun').value || '........';
+      const koordinator = currentUser.nama || currentUser.email || '........';
+      return { desa, bulan, tahun, koordinator };
     }
-    function formatPersen(v) { return (v === '' || v === null || v === undefined) ? '-' : v + '%'; }
-    function unduhTemplateDesa() {
-      const isi = 'Tanggal,Jenis Laporan,Nama Kegiatan,Tempat,Target Kurikulum,Capaian Kurikulum,Jumlah Hadir,Jumlah Target Peserta,Keterangan\n' +
-        '2027-01-05,Pengajian,Pengajian Rutin,Masjid Al-Ikhlas,Bab 5,Selesai Bab 5,45,60,Berjalan lancar\n' +
-        '2027-01-12,Absensi,Absensi Pengajian Remaja,Masjid Al-Ikhlas,Juz 30,Hafal 5 ayat,30,40,\n' +
-        '2027-01-19,Kegiatan,Kerja Bakti,Balai Desa,,,25,30,\n';
+    const ISI_TEMPLATE_DESA = [
+      ['1. Agenda', 'Tuliskan agenda kegiatan yang dilaksanakan (pengajian/kegiatan/absensi, tanggal, tempat, peserta).'],
+      ['2. Pembahasan', 'Tuliskan isi pembahasan, target kurikulum, dan capaian kurikulum.'],
+      ['3. Permasalahan', 'Tuliskan permasalahan/kendala yang dihadapi.'],
+      ['4. Solusi', 'Tuliskan solusi dan tindak lanjut yang dilakukan/direncanakan.']
+    ];
+    function unduhBlobDesa(blob, nama) {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff' + isi], { type: 'text/csv;charset=utf-8' }));
-      a.download = 'template-laporan-kegiatan-desa.csv'; a.click();
-      URL.revokeObjectURL(a.href);
+      a.href = URL.createObjectURL(blob); a.download = nama; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
-    function parseCsvTemplate(teks) {
-      const bersih = String(teks || '').replace(/^\ufeff/, '');
-      const baris = []; let sel = '', row = [], dalamKutip = false;
-      const pemisah = (bersih.split('\n')[0] || '').includes(';') ? ';' : ',';
-      for (let i = 0; i < bersih.length; i++) {
-        const c = bersih[i];
-        if (dalamKutip) {
-          if (c === '"' && bersih[i + 1] === '"') { sel += '"'; i++; }
-          else if (c === '"') dalamKutip = false; else sel += c;
-        } else if (c === '"') dalamKutip = true;
-        else if (c === pemisah) { row.push(sel.trim()); sel = ''; }
-        else if (c === '\n') { row.push(sel.trim()); sel = ''; baris.push(row); row = []; }
-        else if (c !== '\r') sel += c;
-      }
-      if (sel !== '' || row.length) { row.push(sel.trim()); baris.push(row); }
-      const data = baris.filter(r => r.some(v => v !== ''));
-      if (!data.length) return [];
-      const header = data[0].map(x => x.toLowerCase());
-      const idx = nama => header.findIndex(x => x.includes(nama));
-      const idxTepat = nama => header.findIndex(x => x.trim() === nama);
-      const iTgl = idx('tanggal'), iJenis = idx('jenis'), iNama = idx('kegiatan'), iTmp = idx('tempat'),
-            iTKur = idx('target kurikulum'), iCKur = idx('capaian'),
-            iHadir = idx('jumlah hadir') >= 0 ? idx('jumlah hadir') : idx('hadir'),
-            iTarget = idx('target peserta'),
-            iPes = idxTepat('peserta'), iKet = idx('keterangan');
-      const mulai = iNama >= 0 ? 1 : 0;
-      const ambil = (r, i, pos) => i >= 0 ? (r[i] || '') : (mulai ? '' : (r[pos] || ''));
-      return data.slice(mulai).map(r => {
-        const hadir = iHadir >= 0 ? (r[iHadir] || '') : (iPes >= 0 ? (r[iPes] || '') : ambil(r, -1, 3));
-        const target = ambil(r, iTarget, -1);
-        let jenis = ambil(r, iJenis, -1);
-        jenis = ['Pengajian', 'Kegiatan', 'Absensi'].find(j => j.toLowerCase() === String(jenis).trim().toLowerCase()) || 'Kegiatan';
-        return {
-          tanggal: ambil(r, iTgl, 0), jenisLaporan: jenis,
-          namaKegiatan: ambil(r, iNama, 1), tempat: ambil(r, iTmp, 2),
-          targetKurikulum: ambil(r, iTKur, -1), capaianKurikulum: ambil(r, iCKur, -1),
-          jumlahHadir: hadir, jumlahTargetPeserta: target,
-          persentaseKehadiran: persenHadir(hadir, target),
-          peserta: hadir, keterangan: ambil(r, iKet, 4)
-        };
-      }).filter(r => r.namaKegiatan !== '');
+    function unduhTemplateDesaWord() {
+      const k = kopTemplateDesa();
+      const bagian = ISI_TEMPLATE_DESA.map(([j, p]) =>
+        `<h3>${j}</h3><p style="color:#666"><i>${p}</i></p><p>&nbsp;</p><p>&nbsp;</p>`).join('');
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Template Laporan Kegiatan Desa</title></head>
+      <body style="font-family:Calibri,Arial,sans-serif;font-size:12pt;line-height:1.5">
+      <h2 style="text-align:center;margin-bottom:0">LAPORAN KEGIATAN PPG DESA</h2>
+      <p style="text-align:center;margin-top:0">Pembina Penggerak Generus (PPG) Kota Jambi</p><hr>
+      <table><tr><td><b>Desa</b></td><td>: ${escapeHtml(k.desa)}</td></tr>
+      <tr><td><b>Bulan / Tahun</b></td><td>: ${escapeHtml(k.bulan)} ${escapeHtml(k.tahun)}</td></tr>
+      <tr><td><b>Koordinator</b></td><td>: ${escapeHtml(k.koordinator)}</td></tr></table><hr>${bagian}
+      </body></html>`;
+      unduhBlobDesa(new Blob(['\ufeff' + html], { type: 'application/msword' }),
+        `template-laporan-desa-${k.desa.replace(/\s+/g, '-').toLowerCase()}.doc`);
     }
-    function tampilPratinjauDesa() {
-      const el = document.getElementById('pratinjauDesa');
-      if (!barisTemplateDesa.length) { el.innerHTML = ''; return; }
-      el.innerHTML = `<h6 class="fw-bold">Pratinjau ${barisTemplateDesa.length} laporan — periksa sebelum simpan</h6>
-        <div class="table-responsive"><table class="table table-sm table-bordered align-middle" style="font-size:.85rem;min-width:980px">
-        <thead class="table-light"><tr><th>Jenis</th><th>Tanggal</th><th>Kegiatan</th><th>Tempat</th><th>Target Kurikulum</th><th>Capaian</th><th>Hadir / Target</th><th>Kehadiran</th><th>Keterangan</th></tr></thead>
-        <tbody>${barisTemplateDesa.map(r => `<tr><td><span class="badge bg-success">${escapeHtml(r.jenisLaporan || 'Kegiatan')}</span></td><td>${escapeHtml(r.tanggal)}</td><td>${escapeHtml(r.namaKegiatan)}</td><td>${escapeHtml(r.tempat)}</td><td>${escapeHtml(r.targetKurikulum || '')}</td><td>${escapeHtml(r.capaianKurikulum || '')}</td><td>${escapeHtml(r.jumlahHadir ?? r.peserta ?? '')} / ${escapeHtml(r.jumlahTargetPeserta || '-')}</td><td>${formatPersen(r.persentaseKehadiran !== undefined && r.persentaseKehadiran !== '' ? r.persentaseKehadiran : persenHadir(r.jumlahHadir ?? r.peserta, r.jumlahTargetPeserta))}</td><td>${escapeHtml(r.keterangan)}</td></tr>`).join('')}</tbody></table></div>
-        <button type="button" id="btnSimpanDesa" class="btn btn-success rounded-pill px-4 fw-semibold" onclick="simpanLaporanDesa()">Simpan ${barisTemplateDesa.length} Laporan</button>`;
+    function buatPdfTemplateDesa(k) {
+      const esc = s => String(s).replace(/[^\x20-\x7E]/g, '').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+      const baris = [
+        ['LAPORAN KEGIATAN PPG DESA', 16, true], ['Pembina Penggerak Generus (PPG) Kota Jambi', 11, false], ['', 11, false],
+        ['Desa        : ' + k.desa, 12, false], ['Bulan/Tahun : ' + k.bulan + ' ' + k.tahun, 12, false],
+        ['Koordinator : ' + k.koordinator, 12, false], ['', 11, false]
+      ];
+      ISI_TEMPLATE_DESA.forEach(([j, p]) => {
+        baris.push([j, 13, true]);
+        const kata = p.split(' '); let s = '';
+        kata.forEach(w => { if ((s + ' ' + w).length > 92) { baris.push([s, 10, false]); s = w; } else s = s ? s + ' ' + w : w; });
+        if (s) baris.push([s, 10, false]);
+        for (let i = 0; i < 5; i++) baris.push(['___________________________________________________________________________', 10, false]);
+        baris.push(['', 11, false]);
+      });
+      let y = 800, isi = '';
+      baris.forEach(([t, ukuran, tebal]) => {
+        if (t) isi += `BT /${tebal ? 'F2' : 'F1'} ${ukuran} Tf 56 ${y} Td (${esc(t)}) Tj ET\n`;
+        y -= ukuran + 7;
+      });
+      const objek = [
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
+        `<< /Length ${isi.length} >>\nstream\n${isi}endstream`
+      ];
+      let pdf = '%PDF-1.4\n'; const offset = [];
+      objek.forEach((o, i) => { offset.push(pdf.length); pdf += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+      const xref = pdf.length;
+      pdf += `xref\n0 ${objek.length + 1}\n0000000000 65535 f \n` +
+        offset.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') +
+        `trailer\n<< /Size ${objek.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+      return new Blob([pdf], { type: 'application/pdf' });
     }
-    function handleTemplateDesa(event) {
-      const file = event.target.files[0]; if (!file) return;
+    function unduhTemplateDesaPdf() {
+      const k = kopTemplateDesa();
+      unduhBlobDesa(buatPdfTemplateDesa(k),
+        `template-laporan-desa-${k.desa.replace(/\s+/g, '-').toLowerCase()}.pdf`);
+    }
+    function kirimLaporanDesa(e) {
+      e.preventDefault();
+      const file = document.getElementById('desaFile').files[0];
+      const judul = document.getElementById('desaJudul').value.trim();
+      if (!judul) { alert('Judul/agenda ringkas wajib diisi.'); return; }
+      if (!file) { alert('Pilih file laporan PDF/Word.'); return; }
+      if (!/\.(pdf|doc|docx)$/i.test(file.name)) { alert('File laporan harus PDF atau Word (.doc/.docx).'); return; }
+      if (file.size > 10 * 1024 * 1024) { alert('Ukuran file melebihi 10 MB.'); return; }
+      const btn = document.getElementById('btnKirimDesa'); btn.disabled = true;
       const reader = new FileReader();
       reader.onload = () => {
-        barisTemplateDesa = parseCsvTemplate(reader.result);
-        if (!barisTemplateDesa.length) {
-          document.getElementById('pratinjauDesa').innerHTML = '<div class="alert alert-warning small">Tidak ada baris laporan terbaca. Pastikan memakai template dan kolom Nama Kegiatan terisi.</div>';
-          return;
-        }
-        tampilPratinjauDesa();
+        google.script.run.withSuccessHandler(res => {
+          btn.disabled = false; alert(res.message);
+          document.getElementById('desaJudul').value = '';
+          document.getElementById('desaFile').value = '';
+          muatLaporanDesa();
+        }).withFailureHandler(err => { btn.disabled = false; handleBackendError(err); })
+          .saveLaporanDesaFile({ bulan: +document.getElementById('desaBulan').value,
+            tahun: +document.getElementById('desaTahun').value,
+            desa: document.getElementById('desaNama').value, judul,
+            file: { name: file.name, mimeType: file.type,
+              bytes: String(reader.result).split(',')[1] } }, authToken);
       };
-      reader.readAsText(file);
-      event.target.value = '';
+      reader.onerror = () => { btn.disabled = false; alert('File gagal dibaca.'); };
+      reader.readAsDataURL(file);
     }
-    function hitungPersenManual() {
-      const p = persenHadir(document.getElementById('manualHadir').value,
-        document.getElementById('manualTargetPeserta').value);
-      document.getElementById('manualPersen').value = p === '' ? '' : p + '%';
-    }
-    function tambahManualDesa() {
-      const nama = document.getElementById('manualNama').value.trim();
-      if (!nama) { alert('Nama kegiatan wajib diisi.'); return; }
-      const hadir = document.getElementById('manualHadir').value;
-      const target = document.getElementById('manualTargetPeserta').value;
-      barisTemplateDesa.push({
-        jenisLaporan: document.getElementById('manualJenis').value,
-        tanggal: document.getElementById('manualTanggal').value,
-        namaKegiatan: nama, tempat: document.getElementById('manualTempat').value.trim(),
-        targetKurikulum: document.getElementById('manualTargetKurikulum').value.trim(),
-        capaianKurikulum: document.getElementById('manualCapaianKurikulum').value.trim(),
-        jumlahHadir: hadir, jumlahTargetPeserta: target,
-        persentaseKehadiran: persenHadir(hadir, target), peserta: hadir,
-        keterangan: document.getElementById('manualKeterangan').value.trim()
-      });
-      ['manualNama','manualTempat','manualTargetKurikulum','manualCapaianKurikulum','manualHadir','manualTargetPeserta','manualPersen','manualKeterangan']
-        .forEach(id => document.getElementById(id).value = '');
-      tampilPratinjauDesa();
-      document.getElementById('pratinjauDesa').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-    function simpanLaporanDesa() {
-      const btn = document.getElementById('btnSimpanDesa'); if (btn) btn.disabled = true;
+    function unduhFileDesa(id, btn) {
+      if (btn) btn.disabled = true;
       google.script.run.withSuccessHandler(res => {
-        alert(res.message); barisTemplateDesa = [];
-        document.getElementById('pratinjauDesa').innerHTML = ''; muatLaporanDesa();
+        if (btn) btn.disabled = false;
+        const bin = atob(res.base64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        unduhBlobDesa(new Blob([arr], { type: res.mimeType || 'application/octet-stream' }),
+          res.name || 'laporan-desa');
       }).withFailureHandler(err => { if (btn) btn.disabled = false; handleBackendError(err); })
-        .saveLaporanDesa({ bulan: +document.getElementById('desaBulan').value,
-          tahun: +document.getElementById('desaTahun').value,
-          desa: document.getElementById('desaNama').value.trim(),
-          rows: barisTemplateDesa }, authToken);
+        .getLaporanDesaFile(authToken, id);
     }
     function ringkasanPerDesa(rows) {
       const el = document.getElementById('ringkasanDesa');
       if (!el) return;
-      if (currentUser.role !== 'Admin' || !rows || !rows.length) { el.innerHTML = ''; return; }
+      if (currentUser.role !== 'Admin') { el.innerHTML = ''; return; }
       const grup = {};
-      rows.forEach(r => {
-        const g = grup[r.desa] || (grup[r.desa] = { desa: r.desa, jumlah: 0, persen: [], capaian: 0, hadir: 0, target: 0 });
+      DAFTAR_DESA.forEach(d => grup[d] = { desa: d, jumlah: 0, terakhir: '' });
+      (rows || []).forEach(r => {
+        const g = grup[r.desa] || (grup[r.desa] = { desa: r.desa, jumlah: 0, terakhir: '' });
         g.jumlah++;
-        const p = (r.persentaseKehadiran === '' || r.persentaseKehadiran === undefined)
-          ? persenHadir(r.jumlahHadir ?? r.peserta, r.jumlahTargetPeserta) : parseFloat(r.persentaseKehadiran);
-        if (!isNaN(p) && p !== '') g.persen.push(p);
-        if (r.capaianKurikulum) g.capaian++;
-        g.hadir += parseFloat(r.jumlahHadir ?? r.peserta) || 0;
-        g.target += parseFloat(r.jumlahTargetPeserta) || 0;
+        if (r.waktu && r.waktu > g.terakhir) g.terakhir = r.waktu;
       });
-      const daftar = Object.values(grup).sort((a, b) => a.desa.localeCompare(b.desa));
       el.innerHTML = `<h6 class="fw-bold mb-2">Ringkasan Admin per Desa <span class="text-muted fw-normal small">(sesuai filter aktif)</span></h6>
         <div class="table-responsive"><table class="table table-sm table-bordered align-middle mb-0" style="font-size:.85rem">
-        <thead class="table-light"><tr><th>Desa</th><th>Laporan</th><th>Rata-rata Kehadiran</th><th>Total Hadir / Target</th><th>Capaian Kurikulum Terisi</th></tr></thead>
-        <tbody>${daftar.map(g => `<tr><td class="fw-semibold">${escapeHtml(g.desa)}</td><td>${g.jumlah}</td>
-          <td>${g.persen.length ? formatPersen(Math.round(g.persen.reduce((a, b) => a + b, 0) / g.persen.length * 10) / 10) : '-'}</td>
-          <td>${g.hadir} / ${g.target || '-'}</td><td>${g.capaian} dari ${g.jumlah} laporan</td></tr>`).join('')}</tbody></table></div>`;
+        <thead class="table-light"><tr><th>Desa</th><th>Laporan Masuk</th><th>Status</th><th>Terakhir Kirim</th></tr></thead>
+        <tbody>${Object.values(grup).map(g => `<tr><td class="fw-semibold">${escapeHtml(g.desa)}</td><td>${g.jumlah}</td>
+          <td>${g.jumlah ? '<span class="badge bg-success">Sudah kirim</span>' : '<span class="badge bg-secondary">Belum</span>'}</td>
+          <td>${g.terakhir ? escapeHtml(new Date(g.terakhir).toLocaleString('id-ID')) : '-'}</td></tr>`).join('')}</tbody></table></div>`;
     }
     function muatLaporanDesa() {
       const tbody = document.getElementById('daftarLaporanDesa');
-      tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-3">Memuat...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Memuat...</td></tr>';
       google.script.run.withSuccessHandler(rows => {
         ringkasanPerDesa(rows || []);
-        if (!rows || !rows.length) { tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-3">Belum ada laporan desa pada filter ini.</td></tr>'; return; }
-        tbody.innerHTML = rows.map(r => `<tr><td>${NAMA_BULAN[r.bulan - 1] || r.bulan} ${r.tahun}</td>
+        if (!rows || !rows.length) { tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Belum ada laporan desa pada filter ini.</td></tr>'; return; }
+        tbody.innerHTML = rows.map(r => {
+          const detailLama = (!r.adaFile && (r.jenisLaporan || r.tanggal || r.tempat || r.keterangan))
+            ? `<div class="text-muted" style="font-size:.75rem">${escapeHtml([r.jenisLaporan, r.tanggal, r.tempat, r.keterangan].filter(Boolean).join(' · '))}</div>` : '';
+          const fileCell = r.adaFile
+            ? `<div class="small mb-1">${escapeHtml(r.namaFile || 'file laporan')}</div><button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" data-id="${escapeHtml(r.id)}" onclick="unduhFileDesa(this.dataset.id, this)"><i class="bi bi-download me-1"></i>Unduh</button>`
+            : '<span class="text-muted small">data lama (tanpa file)</span>';
+          return `<tr><td>${NAMA_BULAN[r.bulan - 1] || r.bulan} ${r.tahun}</td>
           <td class="fw-semibold">${escapeHtml(r.desa)}</td>
-          <td><span class="badge bg-success">${escapeHtml(r.jenisLaporan || 'Kegiatan')}</span></td>
-          <td>${escapeHtml(r.tanggal)}</td><td>${escapeHtml(r.namaKegiatan)}</td><td>${escapeHtml(r.tempat)}</td>
-          <td>${escapeHtml(r.targetKurikulum || '-')}</td><td>${escapeHtml(r.capaianKurikulum || '-')}</td>
-          <td>${escapeHtml(r.jumlahHadir ?? r.peserta ?? '-')} / ${escapeHtml(r.jumlahTargetPeserta ?? '-')}</td>
-          <td>${formatPersen(r.persentaseKehadiran !== undefined && r.persentaseKehadiran !== '' ? r.persentaseKehadiran : persenHadir(r.jumlahHadir ?? r.peserta, r.jumlahTargetPeserta))}</td>
-          <td>${escapeHtml(r.keterangan)}</td><td>${escapeHtml(r.koordinator)}</td></tr>`).join('');
-      }).withFailureHandler(err => { tbody.innerHTML = '<tr><td colspan="12" class="text-center text-danger py-3">' + escapeHtml(err.message) + '</td></tr>'; })
+          <td>${escapeHtml(r.judul || r.namaKegiatan || '-')}${detailLama}</td>
+          <td>${fileCell}</td><td>${escapeHtml(r.koordinator)}</td>
+          <td class="small">${r.waktu ? escapeHtml(new Date(r.waktu).toLocaleString('id-ID')) : '-'}</td></tr>`;
+        }).join('');
+      }).withFailureHandler(err => { tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-3">' + escapeHtml(err.message) + '</td></tr>'; })
         .getLaporanDesa(authToken, { bulan: document.getElementById('filterDesaBulan').value,
           tahun: document.getElementById('filterDesaTahun').value,
-          jenis: document.getElementById('filterDesaJenis').value,
-          desa: document.getElementById('filterDesaNama').value.trim() });
+          desa: document.getElementById('filterDesaNama').value });
     }
 
     function escapeHtml(str) {
