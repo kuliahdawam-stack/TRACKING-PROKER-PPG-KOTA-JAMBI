@@ -777,7 +777,7 @@
       <div id="viewDesa" style="display: none;">
         <div class="card card-custom p-4 mb-4">
           <h5 class="fw-bold mb-2"><i class="bi bi-house-heart-fill text-success me-2"></i>Laporan Kegiatan Desa (Template)</h5>
-          <p class="small text-muted">Semua desa memakai template yang sama. Unduh template, isi di Excel/Google Sheets, simpan sebagai CSV, lalu input kembali di sini — sistem membaca baris kegiatannya otomatis dan menampilkan pratinjau sebelum disimpan.</p>
+          <p class="small text-muted">Semua desa memakai template yang sama. Laporan bisa berupa <b>Pengajian</b>, <b>Kegiatan</b>, atau <b>Absensi</b> — laporkan target kurikulum, capaian kurikulum, jumlah hadir, dan jumlah target peserta; persentase kehadiran dihitung otomatis. Unduh template, isi di Excel/Google Sheets, simpan sebagai CSV, lalu input kembali di sini, atau isi form manual di bawah.</p>
           <div class="row g-3 align-items-end">
             <div class="col-md-3"><label class="form-label small fw-semibold">Bulan Laporan</label><select id="desaBulan" class="form-select bg-light border-0"></select></div>
             <div class="col-md-2"><label class="form-label small fw-semibold">Tahun</label><input type="number" id="desaTahun" class="form-control bg-light border-0" min="2020" max="2100"></div>
@@ -788,6 +788,22 @@
             </div>
           </div>
           <div id="pratinjauDesa" class="mt-4"></div>
+          <hr class="my-4">
+          <h6 class="fw-bold mb-3">Input Manual Laporan Desa</h6>
+          <div class="row g-3">
+            <div class="col-md-3"><label class="form-label small fw-semibold">Jenis Laporan</label>
+              <select id="manualJenis" class="form-select bg-light border-0"><option>Pengajian</option><option>Kegiatan</option><option>Absensi</option></select></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">Tanggal</label><input type="date" id="manualTanggal" class="form-control bg-light border-0"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">Nama Kegiatan</label><input type="text" id="manualNama" class="form-control bg-light border-0" placeholder="mis. Pengajian Rutin"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">Tempat</label><input type="text" id="manualTempat" class="form-control bg-light border-0"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">Target Kurikulum</label><input type="text" id="manualTargetKurikulum" class="form-control bg-light border-0" placeholder="mis. Bab 5 / Juz 30"></div>
+            <div class="col-md-3"><label class="form-label small fw-semibold">Capaian Kurikulum</label><input type="text" id="manualCapaianKurikulum" class="form-control bg-light border-0" placeholder="mis. Selesai Bab 5"></div>
+            <div class="col-md-2"><label class="form-label small fw-semibold">Jumlah Hadir</label><input type="number" id="manualHadir" class="form-control bg-light border-0" min="0" oninput="hitungPersenManual()"></div>
+            <div class="col-md-2"><label class="form-label small fw-semibold">Jumlah Target Peserta</label><input type="number" id="manualTargetPeserta" class="form-control bg-light border-0" min="0" oninput="hitungPersenManual()"></div>
+            <div class="col-md-2"><label class="form-label small fw-semibold">Persentase Kehadiran</label><input type="text" id="manualPersen" class="form-control bg-light border-0" readonly placeholder="otomatis"></div>
+            <div class="col-md-9"><label class="form-label small fw-semibold">Keterangan</label><input type="text" id="manualKeterangan" class="form-control bg-light border-0"></div>
+            <div class="col-md-3 d-flex align-items-end"><button type="button" class="btn btn-outline-success rounded-pill px-4 fw-semibold w-100" onclick="tambahManualDesa()"><i class="bi bi-plus-circle me-1"></i>Tambah ke Pratinjau</button></div>
+          </div>
         </div>
         <div class="card card-custom p-4">
           <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -795,12 +811,14 @@
             <div class="d-flex gap-2 flex-wrap">
               <select id="filterDesaBulan" class="form-select form-select-sm" style="width:auto" onchange="muatLaporanDesa()"></select>
               <input type="number" id="filterDesaTahun" class="form-control form-control-sm" style="width:100px" placeholder="Tahun" onchange="muatLaporanDesa()">
+              <select id="filterDesaJenis" class="form-select form-select-sm" style="width:auto" onchange="muatLaporanDesa()"><option value="">Semua Jenis</option><option>Pengajian</option><option>Kegiatan</option><option>Absensi</option></select>
               <input type="text" id="filterDesaNama" class="form-control form-control-sm" style="width:160px" placeholder="Filter desa (admin)" onchange="muatLaporanDesa()">
             </div>
           </div>
-          <div class="table-responsive"><table class="table table-hover align-middle mb-0" style="font-size:.9rem;min-width:760px">
-            <thead class="table-light"><tr><th>Bulan</th><th>Desa</th><th>Tanggal</th><th>Kegiatan</th><th>Tempat</th><th>Peserta</th><th>Keterangan</th><th>Koordinator</th></tr></thead>
-            <tbody id="daftarLaporanDesa"><tr><td colspan="8" class="text-center text-muted py-3">Memuat...</td></tr></tbody>
+          <div id="ringkasanDesa" class="mb-3"></div>
+          <div class="table-responsive"><table class="table table-hover align-middle mb-0" style="font-size:.9rem;min-width:1180px">
+            <thead class="table-light"><tr><th>Bulan</th><th>Desa</th><th>Jenis</th><th>Tanggal</th><th>Kegiatan</th><th>Tempat</th><th>Target Kurikulum</th><th>Capaian Kurikulum</th><th>Hadir / Target</th><th>Kehadiran</th><th>Keterangan</th><th>Koordinator</th></tr></thead>
+            <tbody id="daftarLaporanDesa"><tr><td colspan="12" class="text-center text-muted py-3">Memuat...</td></tr></tbody>
           </table></div>
         </div>
       </div>
@@ -3004,10 +3022,17 @@
       document.getElementById('desaNama').readOnly = kd;
       document.getElementById('filterDesaNama').style.display = kd ? 'none' : 'block';
     }
+    function persenHadir(hadir, target) {
+      const hd = parseFloat(hadir), tg = parseFloat(target);
+      if (isNaN(hd) || isNaN(tg) || tg <= 0) return '';
+      return Math.round((hd / tg) * 1000) / 10;
+    }
+    function formatPersen(v) { return (v === '' || v === null || v === undefined) ? '-' : v + '%'; }
     function unduhTemplateDesa() {
-      const isi = 'Tanggal,Nama Kegiatan,Tempat,Peserta,Keterangan\n' +
-        '2027-01-05,Pengajian Rutin,Masjid Al-Ikhlas,45,Berjalan lancar\n' +
-        '2027-01-12,Kerja Bakti,Balai Desa,30,\n';
+      const isi = 'Tanggal,Jenis Laporan,Nama Kegiatan,Tempat,Target Kurikulum,Capaian Kurikulum,Jumlah Hadir,Jumlah Target Peserta,Keterangan\n' +
+        '2027-01-05,Pengajian,Pengajian Rutin,Masjid Al-Ikhlas,Bab 5,Selesai Bab 5,45,60,Berjalan lancar\n' +
+        '2027-01-12,Absensi,Absensi Pengajian Remaja,Masjid Al-Ikhlas,Juz 30,Hafal 5 ayat,30,40,\n' +
+        '2027-01-19,Kegiatan,Kerja Bakti,Balai Desa,,,25,30,\n';
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff' + isi], { type: 'text/csv;charset=utf-8' }));
       a.download = 'template-laporan-kegiatan-desa.csv'; a.click();
@@ -3030,37 +3055,78 @@
       if (sel !== '' || row.length) { row.push(sel.trim()); baris.push(row); }
       const data = baris.filter(r => r.some(v => v !== ''));
       if (!data.length) return [];
-      const header = data[0].map(h => h.toLowerCase());
-      const idx = nama => header.findIndex(h => h.includes(nama));
-      const iTgl = idx('tanggal'), iNama = idx('kegiatan'), iTmp = idx('tempat'),
-            iPes = idx('peserta'), iKet = idx('keterangan');
+      const header = data[0].map(x => x.toLowerCase());
+      const idx = nama => header.findIndex(x => x.includes(nama));
+      const idxTepat = nama => header.findIndex(x => x.trim() === nama);
+      const iTgl = idx('tanggal'), iJenis = idx('jenis'), iNama = idx('kegiatan'), iTmp = idx('tempat'),
+            iTKur = idx('target kurikulum'), iCKur = idx('capaian'),
+            iHadir = idx('jumlah hadir') >= 0 ? idx('jumlah hadir') : idx('hadir'),
+            iTarget = idx('target peserta'),
+            iPes = idxTepat('peserta'), iKet = idx('keterangan');
       const mulai = iNama >= 0 ? 1 : 0;
-      return data.slice(mulai).map(r => ({
-        tanggal: iTgl >= 0 ? (r[iTgl] || '') : (r[0] || ''),
-        namaKegiatan: iNama >= 0 ? (r[iNama] || '') : (r[1] || ''),
-        tempat: iTmp >= 0 ? (r[iTmp] || '') : (r[2] || ''),
-        peserta: iPes >= 0 ? (r[iPes] || '') : (r[3] || ''),
-        keterangan: iKet >= 0 ? (r[iKet] || '') : (r[4] || '')
-      })).filter(r => r.namaKegiatan !== '');
+      const ambil = (r, i, pos) => i >= 0 ? (r[i] || '') : (mulai ? '' : (r[pos] || ''));
+      return data.slice(mulai).map(r => {
+        const hadir = iHadir >= 0 ? (r[iHadir] || '') : (iPes >= 0 ? (r[iPes] || '') : ambil(r, -1, 3));
+        const target = ambil(r, iTarget, -1);
+        let jenis = ambil(r, iJenis, -1);
+        jenis = ['Pengajian', 'Kegiatan', 'Absensi'].find(j => j.toLowerCase() === String(jenis).trim().toLowerCase()) || 'Kegiatan';
+        return {
+          tanggal: ambil(r, iTgl, 0), jenisLaporan: jenis,
+          namaKegiatan: ambil(r, iNama, 1), tempat: ambil(r, iTmp, 2),
+          targetKurikulum: ambil(r, iTKur, -1), capaianKurikulum: ambil(r, iCKur, -1),
+          jumlahHadir: hadir, jumlahTargetPeserta: target,
+          persentaseKehadiran: persenHadir(hadir, target),
+          peserta: hadir, keterangan: ambil(r, iKet, 4)
+        };
+      }).filter(r => r.namaKegiatan !== '');
+    }
+    function tampilPratinjauDesa() {
+      const el = document.getElementById('pratinjauDesa');
+      if (!barisTemplateDesa.length) { el.innerHTML = ''; return; }
+      el.innerHTML = `<h6 class="fw-bold">Pratinjau ${barisTemplateDesa.length} laporan — periksa sebelum simpan</h6>
+        <div class="table-responsive"><table class="table table-sm table-bordered align-middle" style="font-size:.85rem;min-width:980px">
+        <thead class="table-light"><tr><th>Jenis</th><th>Tanggal</th><th>Kegiatan</th><th>Tempat</th><th>Target Kurikulum</th><th>Capaian</th><th>Hadir / Target</th><th>Kehadiran</th><th>Keterangan</th></tr></thead>
+        <tbody>${barisTemplateDesa.map(r => `<tr><td><span class="badge bg-success">${escapeHtml(r.jenisLaporan || 'Kegiatan')}</span></td><td>${escapeHtml(r.tanggal)}</td><td>${escapeHtml(r.namaKegiatan)}</td><td>${escapeHtml(r.tempat)}</td><td>${escapeHtml(r.targetKurikulum || '')}</td><td>${escapeHtml(r.capaianKurikulum || '')}</td><td>${escapeHtml(r.jumlahHadir ?? r.peserta ?? '')} / ${escapeHtml(r.jumlahTargetPeserta || '-')}</td><td>${formatPersen(r.persentaseKehadiran !== undefined && r.persentaseKehadiran !== '' ? r.persentaseKehadiran : persenHadir(r.jumlahHadir ?? r.peserta, r.jumlahTargetPeserta))}</td><td>${escapeHtml(r.keterangan)}</td></tr>`).join('')}</tbody></table></div>
+        <button type="button" id="btnSimpanDesa" class="btn btn-success rounded-pill px-4 fw-semibold" onclick="simpanLaporanDesa()">Simpan ${barisTemplateDesa.length} Laporan</button>`;
     }
     function handleTemplateDesa(event) {
       const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         barisTemplateDesa = parseCsvTemplate(reader.result);
-        const el = document.getElementById('pratinjauDesa');
         if (!barisTemplateDesa.length) {
-          el.innerHTML = '<div class="alert alert-warning small">Tidak ada baris kegiatan terbaca. Pastikan memakai template dan kolom Nama Kegiatan terisi.</div>';
+          document.getElementById('pratinjauDesa').innerHTML = '<div class="alert alert-warning small">Tidak ada baris laporan terbaca. Pastikan memakai template dan kolom Nama Kegiatan terisi.</div>';
           return;
         }
-        el.innerHTML = `<h6 class="fw-bold">Pratinjau ${barisTemplateDesa.length} kegiatan terbaca — periksa sebelum simpan</h6>
-          <div class="table-responsive"><table class="table table-sm table-bordered align-middle" style="font-size:.85rem">
-          <thead class="table-light"><tr><th>Tanggal</th><th>Kegiatan</th><th>Tempat</th><th>Peserta</th><th>Keterangan</th></tr></thead>
-          <tbody>${barisTemplateDesa.map(r => `<tr><td>${escapeHtml(r.tanggal)}</td><td>${escapeHtml(r.namaKegiatan)}</td><td>${escapeHtml(r.tempat)}</td><td>${escapeHtml(r.peserta)}</td><td>${escapeHtml(r.keterangan)}</td></tr>`).join('')}</tbody></table></div>
-          <button type="button" id="btnSimpanDesa" class="btn btn-success rounded-pill px-4 fw-semibold" onclick="simpanLaporanDesa()">Simpan ${barisTemplateDesa.length} Kegiatan</button>`;
+        tampilPratinjauDesa();
       };
       reader.readAsText(file);
       event.target.value = '';
+    }
+    function hitungPersenManual() {
+      const p = persenHadir(document.getElementById('manualHadir').value,
+        document.getElementById('manualTargetPeserta').value);
+      document.getElementById('manualPersen').value = p === '' ? '' : p + '%';
+    }
+    function tambahManualDesa() {
+      const nama = document.getElementById('manualNama').value.trim();
+      if (!nama) { alert('Nama kegiatan wajib diisi.'); return; }
+      const hadir = document.getElementById('manualHadir').value;
+      const target = document.getElementById('manualTargetPeserta').value;
+      barisTemplateDesa.push({
+        jenisLaporan: document.getElementById('manualJenis').value,
+        tanggal: document.getElementById('manualTanggal').value,
+        namaKegiatan: nama, tempat: document.getElementById('manualTempat').value.trim(),
+        targetKurikulum: document.getElementById('manualTargetKurikulum').value.trim(),
+        capaianKurikulum: document.getElementById('manualCapaianKurikulum').value.trim(),
+        jumlahHadir: hadir, jumlahTargetPeserta: target,
+        persentaseKehadiran: persenHadir(hadir, target), peserta: hadir,
+        keterangan: document.getElementById('manualKeterangan').value.trim()
+      });
+      ['manualNama','manualTempat','manualTargetKurikulum','manualCapaianKurikulum','manualHadir','manualTargetPeserta','manualPersen','manualKeterangan']
+        .forEach(id => document.getElementById(id).value = '');
+      tampilPratinjauDesa();
+      document.getElementById('pratinjauDesa').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     function simpanLaporanDesa() {
       const btn = document.getElementById('btnSimpanDesa'); if (btn) btn.disabled = true;
@@ -3073,19 +3139,47 @@
           desa: document.getElementById('desaNama').value.trim(),
           rows: barisTemplateDesa }, authToken);
     }
+    function ringkasanPerDesa(rows) {
+      const el = document.getElementById('ringkasanDesa');
+      if (!el) return;
+      if (currentUser.role !== 'Admin' || !rows || !rows.length) { el.innerHTML = ''; return; }
+      const grup = {};
+      rows.forEach(r => {
+        const g = grup[r.desa] || (grup[r.desa] = { desa: r.desa, jumlah: 0, persen: [], capaian: 0, hadir: 0, target: 0 });
+        g.jumlah++;
+        const p = (r.persentaseKehadiran === '' || r.persentaseKehadiran === undefined)
+          ? persenHadir(r.jumlahHadir ?? r.peserta, r.jumlahTargetPeserta) : parseFloat(r.persentaseKehadiran);
+        if (!isNaN(p) && p !== '') g.persen.push(p);
+        if (r.capaianKurikulum) g.capaian++;
+        g.hadir += parseFloat(r.jumlahHadir ?? r.peserta) || 0;
+        g.target += parseFloat(r.jumlahTargetPeserta) || 0;
+      });
+      const daftar = Object.values(grup).sort((a, b) => a.desa.localeCompare(b.desa));
+      el.innerHTML = `<h6 class="fw-bold mb-2">Ringkasan Admin per Desa <span class="text-muted fw-normal small">(sesuai filter aktif)</span></h6>
+        <div class="table-responsive"><table class="table table-sm table-bordered align-middle mb-0" style="font-size:.85rem">
+        <thead class="table-light"><tr><th>Desa</th><th>Laporan</th><th>Rata-rata Kehadiran</th><th>Total Hadir / Target</th><th>Capaian Kurikulum Terisi</th></tr></thead>
+        <tbody>${daftar.map(g => `<tr><td class="fw-semibold">${escapeHtml(g.desa)}</td><td>${g.jumlah}</td>
+          <td>${g.persen.length ? formatPersen(Math.round(g.persen.reduce((a, b) => a + b, 0) / g.persen.length * 10) / 10) : '-'}</td>
+          <td>${g.hadir} / ${g.target || '-'}</td><td>${g.capaian} dari ${g.jumlah} laporan</td></tr>`).join('')}</tbody></table></div>`;
+    }
     function muatLaporanDesa() {
       const tbody = document.getElementById('daftarLaporanDesa');
-      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Memuat...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-3">Memuat...</td></tr>';
       google.script.run.withSuccessHandler(rows => {
-        if (!rows || !rows.length) { tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Belum ada laporan desa pada filter ini.</td></tr>'; return; }
+        ringkasanPerDesa(rows || []);
+        if (!rows || !rows.length) { tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-3">Belum ada laporan desa pada filter ini.</td></tr>'; return; }
         tbody.innerHTML = rows.map(r => `<tr><td>${NAMA_BULAN[r.bulan - 1] || r.bulan} ${r.tahun}</td>
-          <td class="fw-semibold">${escapeHtml(r.desa)}</td><td>${escapeHtml(r.tanggal)}</td>
-          <td>${escapeHtml(r.namaKegiatan)}</td><td>${escapeHtml(r.tempat)}</td>
-          <td>${escapeHtml(r.peserta)}</td><td>${escapeHtml(r.keterangan)}</td>
-          <td>${escapeHtml(r.koordinator)}</td></tr>`).join('');
-      }).withFailureHandler(err => { tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">' + escapeHtml(err.message) + '</td></tr>'; })
+          <td class="fw-semibold">${escapeHtml(r.desa)}</td>
+          <td><span class="badge bg-success">${escapeHtml(r.jenisLaporan || 'Kegiatan')}</span></td>
+          <td>${escapeHtml(r.tanggal)}</td><td>${escapeHtml(r.namaKegiatan)}</td><td>${escapeHtml(r.tempat)}</td>
+          <td>${escapeHtml(r.targetKurikulum || '-')}</td><td>${escapeHtml(r.capaianKurikulum || '-')}</td>
+          <td>${escapeHtml(r.jumlahHadir ?? r.peserta ?? '-')} / ${escapeHtml(r.jumlahTargetPeserta ?? '-')}</td>
+          <td>${formatPersen(r.persentaseKehadiran !== undefined && r.persentaseKehadiran !== '' ? r.persentaseKehadiran : persenHadir(r.jumlahHadir ?? r.peserta, r.jumlahTargetPeserta))}</td>
+          <td>${escapeHtml(r.keterangan)}</td><td>${escapeHtml(r.koordinator)}</td></tr>`).join('');
+      }).withFailureHandler(err => { tbody.innerHTML = '<tr><td colspan="12" class="text-center text-danger py-3">' + escapeHtml(err.message) + '</td></tr>'; })
         .getLaporanDesa(authToken, { bulan: document.getElementById('filterDesaBulan').value,
           tahun: document.getElementById('filterDesaTahun').value,
+          jenis: document.getElementById('filterDesaJenis').value,
           desa: document.getElementById('filterDesaNama').value.trim() });
     }
 
