@@ -369,9 +369,9 @@
           <h2>Selamat datang, <span class="hero-blue">Pengurus PPG!</span> 👋</h2>
           <p>Satu langkah lebih rapi untuk program kerja, laporan bidang, dan kegiatan desa PPG Jambi Kota 1.</p>
           <div class="hero-chips">
-            <button type="button" class="hero-chip" onclick="switchTab('proker')"><i class="bi bi-grid-fill text-primary"></i>Rencana &amp; LPJ</button>
-            <button type="button" class="hero-chip" onclick="switchTab('laporan')"><i class="bi bi-journal-text text-success"></i>Laporan Bidang</button>
-            <button type="button" class="hero-chip" onclick="switchTab('desa')"><i class="bi bi-house-heart-fill text-danger"></i>Laporan Desa</button>
+            <button type="button" class="hero-chip" id="chipProker" onclick="switchTab('proker')"><i class="bi bi-grid-fill text-primary"></i>Rencana &amp; LPJ</button>
+            <button type="button" class="hero-chip" id="chipLaporan" onclick="switchTab('laporan')"><i class="bi bi-journal-text text-success"></i>Laporan Bidang</button>
+            <button type="button" class="hero-chip" id="chipDesa" onclick="switchTab('desa')"><i class="bi bi-house-heart-fill text-danger"></i>Laporan Desa</button>
             <button type="button" class="hero-chip" onclick="switchTab('chart')"><i class="bi bi-calendar-event" style="color:#f59e0b"></i>Kalender &amp; Pengingat</button>
           </div>
         </div>
@@ -510,8 +510,8 @@
           </div>
 
           <div id="panelEmailTerjadwal" class="card border border-success rounded-3 p-3 mb-3 no-print" style="display:none;">
-            <div class="fw-bold mb-1"><i class="bi bi-envelope-check text-success me-1"></i>Pengingat Email Terjadwal Otomatis (Gratis)</div>
-            <p class="small text-muted mb-2">Atur tanggal &amp; jamnya di sini, email pengingat terkirim <strong>sendiri</strong> pada waktunya ke semua akun aktif bidang terpilih (pemeriksaan tiap 15 menit), tanpa perlu membuka aplikasi. Penerima diambil dari <strong>email akun terdaftar</strong>; akun Pending dilewati. Gratis memakai kuota email harian Google — bila kuota habis, jadwal ditandai Gagal dan bisa dikirim ulang besok.</p>
+            <div class="fw-bold mb-1"><i class="bi bi-envelope-check text-success me-1"></i>Pengingat Email Otomatis ke Gmail Bidang (Gratis)</div>
+            <p class="small text-muted mb-2"><strong>Pengingat kegiatan otomatis:</strong> setiap kegiatan dikirim ke Gmail terdaftar PJ &amp; Anggota bidangnya pada <strong>H-30 (1 bulan sebelum), H-7, dan H-1</strong> (pemeriksaan harian sekitar pukul 07.00, tidak dobel, tercatat di sheet Log_Pengingat_Kegiatan). Di bawah ini jadwal manual tambahan: atur tanggal &amp; jamnya di sini, email pengingat terkirim <strong>sendiri</strong> pada waktunya ke semua akun aktif bidang terpilih (pemeriksaan tiap 15 menit), tanpa perlu membuka aplikasi. Penerima diambil dari <strong>email akun terdaftar</strong>; akun Pending dilewati. Gratis memakai kuota email harian Google — bila kuota habis, jadwal ditandai Gagal dan bisa dikirim ulang besok.</p>
             <div id="peringatanPemicu" class="alert alert-warning small py-2" style="display:none;">
               <strong>Pemicu belum terpasang</strong> — jadwal hanya tersimpan dan belum terkirim otomatis. Pemilik project perlu menjalankan fungsi <code>pasangPemicuPengingat</code> <strong>sekali</strong> di editor Apps Script (pilih fungsinya, klik Jalankan, setujui izin), lalu muat ulang daftar ini.
             </div>
@@ -1323,6 +1323,8 @@
       'getStrukturOrg',
       'saveStrukturOrg',
       'getProkerData',
+      'getKalenderData',
+      'getGrafikLaporanDesa',
       'saveProker',
       'saveEvaluasiProker',
       'deleteProker',
@@ -1818,8 +1820,8 @@
       const info = document.getElementById('jadwalEmailInfo');
       if (info) {
         info.textContent = (res && res.pemicuTerpasang
-          ? 'Pemicu otomatis terpasang (pemeriksaan tiap 15 menit). '
-          : 'Pemicu otomatis belum terpasang. ') +
+          ? 'Pemicu otomatis terpasang (jadwal manual tiap 15 menit; pengingat kegiatan H-30/H-7/H-1 harian). '
+          : 'Pemicu otomatis belum terpasang — jalankan pasangPemicuPengingat sekali di editor Apps Script. ') +
           (res && res.sisaKuotaEmail !== null && res.sisaKuotaEmail !== undefined
             ? 'Sisa kuota email Google hari ini: ' + res.sisaKuotaEmail + '.'
             : '');
@@ -2049,6 +2051,9 @@
     function bisaEditProker() {
       return currentUser && (currentUser.role === 'Admin' || currentUser.role === 'PJ');
     }
+    // Tabel Rencana & LPJ hanya Admin & PJ Bidang.
+    // Anggota Bidang & Koordinator Desa hanya kalender + grafik.
+    function bisaLihatTabelProker() { return bisaEditProker(); }
 
     function handleLogout(sesiBerakhir) {
       if (authToken && !sesiBerakhir) {
@@ -2109,13 +2114,20 @@
 
       document.getElementById('navLaporan').style.display = currentUser.role === 'Koordinator Desa' ? 'none' : 'flex';
       document.getElementById('navDesa').style.display = (currentUser.role === 'PJ' || currentUser.role === 'Anggota') ? 'none' : 'flex';
+      document.getElementById('navProker').style.display = bisaLihatTabelProker() ? 'flex' : 'none';
+      const chipProker = document.getElementById('chipProker');
+      if (chipProker) chipProker.style.display = bisaLihatTabelProker() ? '' : 'none';
+      const chipLaporan = document.getElementById('chipLaporan');
+      if (chipLaporan) chipLaporan.style.display = currentUser.role === 'Koordinator Desa' ? 'none' : '';
+      const chipDesa = document.getElementById('chipDesa');
+      if (chipDesa) chipDesa.style.display = (currentUser.role === 'PJ' || currentUser.role === 'Anggota') ? 'none' : '';
       const bolehEdit = bisaEditProker();
       const wadahTambah = document.getElementById('actionAddWrapper');
       if (wadahTambah) wadahTambah.style.display = bolehEdit ? '' : 'none';
       document.querySelectorAll('.btn-tambah-proker').forEach(b => b.style.display = bolehEdit ? '' : 'none');
       // Muat data profil diri agar foto terbaru sinkron
       muatDataDiri(currentUser.email);
-      switchTab(currentUser.role === 'Koordinator Desa' ? 'desa' : 'proker');
+      switchTab(currentUser.role === 'Koordinator Desa' ? 'desa' : (currentUser.role === 'Anggota' ? 'chart' : 'proker'));
     }
 
     function updateAvatarDisplay(fotoUrl) {
@@ -2129,6 +2141,7 @@
     }
 
     function switchTab(tabName) {
+      if (tabName === 'proker' && !bisaLihatTabelProker()) tabName = 'chart';
       ['viewProker', 'viewChart', 'viewStruktur', 'viewProposal', 'viewProfil', 'viewUsers', 'viewLaporan', 'viewDesa'].forEach(id => {
         const el = document.getElementById(id);
         if(el) el.style.display = 'none';
@@ -2267,6 +2280,7 @@
 
     // --- PROKER & LPJ ---
     function loadProkerData() {
+      if (!bisaLihatTabelProker()) return;
       google.script.run.withSuccessHandler(data => {
         allProkers = data || [];
         renderProkerTable(allProkers);
@@ -2532,9 +2546,9 @@
     }
 
     function renderEvalChart() {
-      google.script.run.withSuccessHandler(function(prokersData) {
+      const pakaiDataKalender = function(prokersData) {
         rawCalendarProkers = prokersData || [];
-        allProkers = rawCalendarProkers;
+        if (bisaLihatTabelProker()) allProkers = rawCalendarProkers;
         // Dapatkan kontak PJ yang aman (berlaku untuk Admin maupun PJ)
         google.script.run.withSuccessHandler(function(contacts) {
           allSystemUsers = contacts || [];
@@ -2546,7 +2560,14 @@
           drawCharts();
           muatGrafikDesa();
         }).getPjContacts(authToken);
-      }).getProkerData(authToken);
+      };
+      google.script.run.withSuccessHandler(pakaiDataKalender)
+        .withFailureHandler(function() {
+          // Backend lama belum punya getKalenderData: pakai jalur lama.
+          google.script.run.withSuccessHandler(pakaiDataKalender)
+            .withFailureHandler(function(err) { handleBackendError(err); })
+            .getProkerData(authToken);
+        }).getKalenderData(authToken);
     }
 
     // REVISI 1: FILTER BULAN, TAHUN, DAN BIDANG (KHUSUS ADMIN)
@@ -2607,7 +2628,9 @@
           (currentUser.bidang.trim().toLowerCase() === item.bidang.trim().toLowerCase());
 
         let waButton = '';
-        if (!isUserAdmin && !isSameBidang) {
+        if (!bisaEditProker()) {
+          waButton = `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;"><i class="bi bi-eye me-1"></i>Hanya Lihat</span>`;
+        } else if (!isUserAdmin && !isSameBidang) {
           // Jika bukan admin dan bukan bidangnya, kunci tombol WA
           waButton = `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;" title="Hanya PJ bidang terkait yang berwenang mengirim pesan"><i class="bi bi-lock me-1"></i>Hanya PJ ${escapeHtml(item.bidang)}</span>`;
         } else if (!noWa && !isUserAdmin) {
@@ -2756,7 +2779,7 @@
             <div><strong>Tempat:</strong> ${escapeHtml(item.tempat || '-')} &middot; <strong>Peserta:</strong> ${escapeHtml(item.peserta || '-')}</div>
             <div><strong>Anggaran:</strong> ${rp(item.estimasiBiaya)} &middot; <strong>Tujuan/Sasaran:</strong> ${escapeHtml(item.sasaran || '-')}</div>
             <div><strong>Keterangan:</strong> ${escapeHtml(item.keterangan || '-')} &middot; <strong>Hambatan:</strong> ${escapeHtml(item.hambatan || '-')}</div>
-            <div><strong>LPJ:</strong> ${item.lpj ? 'Sudah ada' : 'Belum ada'}</div>
+            <div><strong>LPJ:</strong> ${(item.lpjAda || item.lpj) ? 'Sudah ada' : 'Belum ada'}</div>
           </div>
         </div>`).join('');
     }
