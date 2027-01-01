@@ -1660,8 +1660,10 @@
       }).resetPasswordDenganKode(email, kode, baru);
     }
 
-    // --- PENGINGAT SEMUA NOMOR PER BIDANG (ADMIN) ---
+    // --- PENGINGAT (HANYA ADMIN) ---
+    function bisaAksesPengingat() { return !!(currentUser && currentUser.role === 'Admin'); }
     function bukaModalPengingat(bidangAwal, prokerIdAwal) {
+      if (!bisaAksesPengingat()) return;
       const select = document.getElementById('pengingatBidang');
       select.innerHTML = '<option value="Semua">Semua Bidang</option>' +
         listBidangOrg.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
@@ -1697,6 +1699,7 @@
     }
 
     function muatPenerimaPengingat() {
+      if (!bisaAksesPengingat()) return;
       const btn = document.getElementById('btnMuatPenerima');
       btn.disabled = true;
       google.script.run.withSuccessHandler(function(res) {
@@ -1762,6 +1765,7 @@
     }
 
     function kirimPengingatSms() {
+      if (!bisaAksesPengingat()) return;
       if (!daftarPenerimaPengingat.length) return;
       if (!confirm('Kirim SMS otomatis ke ' + daftarPenerimaPengingat.length + ' nomor terdaftar? Pastikan daftar dan bidangnya sudah benar.')) return;
       const btn = document.getElementById('btnKirimSms');
@@ -1858,7 +1862,7 @@
     }
 
     function muatJadwalEmail() {
-      if (!currentUser || currentUser.role !== 'Admin') return;
+      if (!bisaAksesPengingat()) return;
       siapkanFormJadwalEmail();
       google.script.run.withSuccessHandler(function(res) {
         renderJadwalEmail(res);
@@ -1869,6 +1873,7 @@
     }
 
     function buatJadwalEmail() {
+      if (!bisaAksesPengingat()) return;
       const waktu = document.getElementById('jadwalEmailWaktu').value;
       if (!waktu) { alert('Pilih tanggal dan jam kirim terlebih dahulu.'); return; }
       const payload = {
@@ -1891,6 +1896,7 @@
     }
 
     function batalkanJadwalEmail(id) {
+      if (!bisaAksesPengingat()) return;
       if (!confirm('Batalkan jadwal pengingat email ini? Jadwal yang dibatalkan tidak akan terkirim.')) return;
       google.script.run.withSuccessHandler(function(res) {
         alert(res.message);
@@ -1901,6 +1907,7 @@
     }
 
     function kirimJadwalEmailSekarang(id) {
+      if (!bisaAksesPengingat()) return;
       if (!confirm('Kirim pengingat email ini sekarang juga ke semua akun aktif bidangnya?')) return;
       google.script.run.withSuccessHandler(function(res) {
         alert(res.message);
@@ -2631,31 +2638,10 @@
         const isSameBidang = currentUser && currentUser.bidang && item.bidang &&
           (currentUser.bidang.trim().toLowerCase() === item.bidang.trim().toLowerCase());
 
-        let waButton = '';
-        if (!bisaEditProker()) {
-          waButton = `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;"><i class="bi bi-eye me-1"></i>Hanya Lihat</span>`;
-        } else if (!isUserAdmin && !isSameBidang) {
-          // Jika bukan admin dan bukan bidangnya, kunci tombol WA
-          waButton = `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;" title="Hanya PJ bidang terkait yang berwenang mengirim pesan"><i class="bi bi-lock me-1"></i>Hanya PJ ${escapeHtml(item.bidang)}</span>`;
-        } else if (!noWa && !isUserAdmin) {
-          waButton = `<span class="text-muted small fst-italic">No WA belum diatur</span>`;
-        } else {
-          const cleanWa = noWa.replace(/\D/g, '');
-          const salam = isUserAdmin ? `Halo PJ ${item.bidang}` : `Halo Rekan Tim ${item.bidang}`;
-          const pesanWA = encodeURIComponent(
-            `${salam},\n\n` +
-            `Pengingat Program Kerja PPG Jambi Kota 1:\n` +
-            `📌 *${item.namaKegiatan}*\n` +
-            `⏰ Waktu: ${waktuFormatted}\n` +
-            `📍 Tempat: ${item.tempat}\n` +
-            `🎯 Sasaran: ${item.sasaran}\n` +
-            `📊 Status: ${item.evaluasi}\n\n` +
-            `Mohon dipersiapkan dan dipantau pelaksanaannya. Terima kasih!`
-          );
-          waButton = isUserAdmin
-            ? `<button type="button" onclick="bukaModalPengingat('${escapeHtml(item.bidang)}', '${escapeHtml(item.id)}')" class="btn btn-sm btn-success rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.75rem;"><i class="bi bi-whatsapp me-1"></i> Ingatkan Semua</button>`
-            : `<button type="button" onclick="window.open('https://wa.me/${cleanWa}?text=${pesanWA}', '_blank')" class="btn btn-sm btn-success rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.75rem;"><i class="bi bi-whatsapp me-1"></i> Ingatkan</button>`;
-        }
+        // Pengingat hanya Admin: PJ/Anggota/Koordinator tidak melihat tombol WA.
+        let waButton = isUserAdmin
+          ? `<button type="button" onclick="bukaModalPengingat('${escapeHtml(item.bidang)}', '${escapeHtml(item.id)}')" class="btn btn-sm btn-success rounded-pill px-2 py-1 shadow-sm" style="font-size: 0.75rem;"><i class="bi bi-whatsapp me-1"></i> Ingatkan Semua</button>`
+          : `<span class="badge bg-light text-muted border py-1 px-2" style="font-size: 0.72rem;" title="Fitur pengingat hanya untuk Admin"><i class="bi bi-lock me-1"></i>Hanya Admin</span>`;
 
         let konfirmasiButton = '';
         if (!bisaEditProker()) {
