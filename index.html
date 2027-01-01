@@ -1000,7 +1000,10 @@
         <div class="card card-custom p-4">
           <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <h5 class="fw-bold mb-0">Manajemen Akun & Nomor WhatsApp PJ</h5>
-            <button class="btn btn-success btn-sm rounded-pill px-3" onclick="openModalTambahUser()"><i class="bi bi-person-plus-fill me-1"></i> Tambah Akun</button>
+            <div class="d-flex gap-2 flex-wrap">
+              <button id="btnUnduhPdfAkun" class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="unduhPdfDaftarAkun()"><i class="bi bi-file-earmark-pdf-fill me-1"></i> Unduh PDF Daftar Akun</button>
+              <button class="btn btn-success btn-sm rounded-pill px-3" onclick="openModalTambahUser()"><i class="bi bi-person-plus-fill me-1"></i> Tambah Akun</button>
+            </div>
           </div>
           <div class="table-responsive">
             <table class="table table-hover align-middle mb-0" style="font-size: 0.9rem; min-width: 700px;">
@@ -3271,6 +3274,59 @@
         });
         tbody.innerHTML = html;
         renderKontrolPagination('users', 'userTableBody', data.length);
+    }
+
+
+    // --- UNDUH PDF DAFTAR AKUN (ADMIN ONLY) ---
+    function unduhPdfDaftarAkun() {
+      if (!currentUser || currentUser.role !== 'Admin') { alert('Hanya Admin yang bisa mengunduh PDF daftar akun.'); return; }
+      const data = daftarAkunTerakhir || [];
+      if (!data.length) { alert('Data akun belum termuat. Tunggu sebentar lalu coba lagi.'); loadUserData(); return; }
+      const esc = escapeHtml;
+      const statusTeks = s => s === 'Pending' ? 'Belum Verifikasi OTP' : (s || 'Aktif');
+      const urutNama = (a,b) => String(a.nama||a.email).localeCompare(String(b.nama||b.email),'id');
+      const kelompok = [];
+      const tambah = (judul, rows) => { if (rows.length) kelompok.push({judul, rows: rows.slice().sort(urutNama)}); };
+      tambah('Admin', data.filter(u => u.role === 'Admin'));
+      const bidangList = [...new Set(data.filter(u=>u.role==='PJ'||u.role==='Anggota').map(u=>u.bidang||'-'))].sort((a,b)=>a.localeCompare(b,'id'));
+      bidangList.forEach(b => {
+        tambah('PJ Bidang PPG Daerah — ' + b, data.filter(u => u.role === 'PJ' && (u.bidang||'-') === b));
+        tambah('Anggota Bidang PPG Daerah — ' + b, data.filter(u => u.role === 'Anggota' && (u.bidang||'-') === b));
+      });
+      const desaList = [...new Set(data.filter(u=>u.role==='Koordinator Desa').map(u=>u.desa||'-'))].sort((a,b)=>a.localeCompare(b,'id'));
+      desaList.forEach(d => tambah('Koordinator PPG Desa — Desa ' + d, data.filter(u => u.role === 'Koordinator Desa' && (u.desa||'-') === d)));
+      tambah('Lainnya', data.filter(u => !['Admin','PJ','Anggota','Koordinator Desa'].includes(u.role)));
+      const tgl = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+      let isi = '';
+      kelompok.forEach(g => {
+        isi += `<h3>${esc(g.judul)} (${g.rows.length} akun)</h3><table><thead><tr><th style="width:34px">No</th><th>Nama</th><th>Email</th><th>No. WhatsApp</th><th>Bidang / Desa</th><th>Jabatan</th><th>Status</th></tr></thead><tbody>`;
+        g.rows.forEach((u,i) => {
+          const bd = u.role === 'Koordinator Desa' ? ('Desa ' + (u.desa||'-')) : (u.role === 'Admin' ? '-' : (u.bidang||'-'));
+          isi += `<tr><td>${i+1}</td><td>${esc(u.nama||'-')}</td><td>${esc(u.email||'-')}</td><td>${esc(u.noWa||'-')}</td><td>${esc(bd)}</td><td>${esc(u.jabatan||labelRole(u.role))}</td><td>${esc(statusTeks(u.status))}</td></tr>`;
+        });
+        isi += '</tbody></table>';
+      });
+      const w = window.open('', '_blank');
+      if (!w) { alert('Popup diblokir browser. Izinkan popup untuk mengunduh PDF.'); return; }
+      w.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Daftar Akun Terdaftar — PPG Jambi Kota 1</title><style>
+        body{font-family:Arial,Helvetica,sans-serif;color:#1f2937;margin:36px 40px}
+        .kop{text-align:center;border-bottom:3px double #1d4ed8;padding-bottom:12px;margin-bottom:18px}
+        .kop h1{font-size:20px;margin:0;color:#1e3a8a;letter-spacing:.02em}
+        .kop h2{font-size:15px;margin:4px 0 0;font-weight:600}
+        .kop p{font-size:12px;margin:4px 0 0;color:#475569}
+        h3{font-size:13px;margin:20px 0 6px;color:#1e40af;background:#dbeafe;padding:6px 10px;border-radius:6px}
+        table{width:100%;border-collapse:collapse;font-size:11.5px}
+        th{background:#eff6ff;text-align:left;padding:6px 8px;border:1px solid #bfdbfe}
+        td{padding:6px 8px;border:1px solid #dbeafe;vertical-align:top;word-break:break-word}
+        .kaki{margin-top:24px;font-size:11px;color:#64748b;text-align:right}
+        @media print{body{margin:14mm}h3{break-after:avoid}tr{break-inside:avoid}}
+      </style></head><body>
+        <div class="kop"><h1>PPG JAMBI KOTA 1</h1><h2>Daftar Akun Terdaftar Sesuai Jabatan</h2><p>Sistem Tracking Program Kerja &amp; LPJ &bull; Dicetak ${esc(tgl)} &bull; Total ${data.length} akun</p></div>
+        ${isi}
+        <div class="kaki">Dokumen internal Admin — PPG Jambi Kota 1, ${esc(tgl)}</div>
+        <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
+      </body></html>`);
+      w.document.close();
     }
 
     function changeApproval(idx, st) {
