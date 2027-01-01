@@ -94,7 +94,7 @@
     .hero-text h2 .hero-blue{color:var(--blue)}
     .hero-text p{color:#4a6a8a;margin-bottom:16px;max-width:520px}
     .hero-chips{display:flex;gap:8px;flex-wrap:wrap}
-    .hero-chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:700;color:#3d5a78;box-shadow:0 4px 12px rgba(21,101,192,.07)}
+    .hero-chip{cursor:pointer;border:none;font:inherit;transition:transform .15s,box-shadow .15s}.hero-chip:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(37,99,235,.18)}.hero-chip-x{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:700;color:#3d5a78;box-shadow:0 4px 12px rgba(21,101,192,.07)}
     .hero-chip i{margin-right:5px}
     .hero-logo{position:relative;z-index:1;flex:0 0 auto;text-align:center}
     .hero-logo img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 16px 24px rgba(21,101,192,.22))}
@@ -353,10 +353,10 @@
           <h2>Selamat datang, <span class="hero-blue">Pengurus PPG!</span> 👋</h2>
           <p>Satu langkah lebih rapi untuk program kerja, laporan bidang, dan kegiatan desa PPG Jambi Kota 1.</p>
           <div class="hero-chips">
-            <span class="hero-chip"><i class="bi bi-grid-fill text-primary"></i>Rencana &amp; LPJ</span>
-            <span class="hero-chip"><i class="bi bi-journal-text text-success"></i>Laporan Bidang</span>
-            <span class="hero-chip"><i class="bi bi-house-heart-fill text-danger"></i>Laporan Desa</span>
-            <span class="hero-chip"><i class="bi bi-calendar-event" style="color:#f59e0b"></i>Kalender &amp; Pengingat</span>
+            <button type="button" class="hero-chip" onclick="switchTab('proker')"><i class="bi bi-grid-fill text-primary"></i>Rencana &amp; LPJ</button>
+            <button type="button" class="hero-chip" onclick="switchTab('laporan')"><i class="bi bi-journal-text text-success"></i>Laporan Bidang</button>
+            <button type="button" class="hero-chip" onclick="switchTab('desa')"><i class="bi bi-house-heart-fill text-danger"></i>Laporan Desa</button>
+            <button type="button" class="hero-chip" onclick="switchTab('chart')"><i class="bi bi-calendar-event" style="color:#f59e0b"></i>Kalender &amp; Pengingat</button>
           </div>
         </div>
         <div class="hero-logo">
