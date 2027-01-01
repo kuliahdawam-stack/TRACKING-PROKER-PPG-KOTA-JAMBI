@@ -117,7 +117,7 @@
     <div class="card auth-card p-4 p-sm-5">
       <div class="text-center mb-4">
         <img src="https://lh3.googleusercontent.com/d/175B42X8yzWjPwCOmw6bMa2kt5P-mvJcb" alt="Logo PPG" style="width: 56px; height: 56px; object-fit: contain;" class="mb-2">
-        <h3 class="fw-bold text-dark fs-4">Daftar Akun PJ</h3>
+        <h3 class="fw-bold text-dark fs-4">Daftar Akun PJ / Koordinator Desa</h3>
         <p class="text-muted small">Memerlukan persetujuan Admin</p>
       </div>
       <div id="register-alert" class="alert alert-danger d-none py-2 small" role="alert"></div>
@@ -134,7 +134,18 @@
           <label class="form-label small fw-semibold text-secondary">No. WhatsApp (Cth: 0812... / 628...)</label>
           <input type="text" id="regNoWa" class="form-control bg-light border-0" required placeholder="081234567890">
         </div>
-        <div class="mb-4">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-secondary">Daftar Sebagai</label>
+          <select class="form-select bg-light border-0" id="regRole" onchange="toggleRegRole()">
+            <option value="PJ">PJ Bidang</option>
+            <option value="Koordinator Desa">Koordinator PPG Desa</option>
+          </select>
+        </div>
+        <div class="mb-4" id="wrapperRegDesa" style="display:none;">
+          <label class="form-label small fw-semibold text-secondary">Nama Desa</label>
+          <input type="text" id="regDesa" class="form-control bg-light border-0" placeholder="Contoh: Desa Mendalo">
+        </div>
+        <div class="mb-4" id="wrapperRegBidang">
           <label class="form-label small fw-semibold text-secondary">Bidang / Divisi</label>
           <select class="form-select bg-light border-0" id="regBidang" required>
             <option value="" disabled selected>Pilih Bidang...</option>
@@ -196,6 +207,8 @@
       <a href="#" class="nav-menu-item" id="navChart" onclick="switchTab('chart')"><i class="bi bi-bar-chart-fill fs-5"></i><span>Grafik & Kalender</span></a>
       <a href="#" class="nav-menu-item" id="navStruktur" onclick="switchTab('struktur')"><i class="bi bi-diagram-3-fill fs-5"></i><span>Struktur Pengurus PPG</span></a>
       <a href="#" class="nav-menu-item" id="navProposal" onclick="switchTab('proposal')"><i class="bi bi-file-earmark-text-fill fs-5"></i><span>Buat Proposal</span></a>
+      <a href="#" class="nav-menu-item" id="navLaporan" onclick="switchTab('laporan')"><i class="bi bi-journal-text fs-5"></i><span>Laporan Bulanan Bidang</span></a>
+      <a href="#" class="nav-menu-item" id="navDesa" onclick="switchTab('desa')"><i class="bi bi-house-heart-fill fs-5"></i><span>Laporan Kegiatan Desa</span></a>
       <a href="#" class="nav-menu-item" id="navProfil" onclick="switchTab('profil')"><i class="bi bi-person-badge-fill fs-5"></i><span>Data Diri Lengkap</span></a>
       <a href="#" class="nav-menu-item" id="navUsers" onclick="switchTab('users')" style="display: none;"><i class="bi bi-people-fill fs-5"></i><span>Kelola Akun</span></a>
 
@@ -732,6 +745,66 @@
       </div>
 
       <!-- TAB 5: DATA DIRI LENGKAP (REVISI 2: FOTO PROFIL BISA LANGSUNG TAMPIL) -->
+
+      <!-- TAB: LAPORAN BULANAN BIDANG -->
+      <div id="viewLaporan" style="display: none;">
+        <div class="card card-custom p-4 mb-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-journal-text text-success me-2"></i>Input Laporan Bulanan Bidang</h5>
+          <form onsubmit="handleLaporanBulanan(event)">
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label small fw-semibold">Bulan</label><select id="lapBulan" class="form-select bg-light border-0"></select></div>
+              <div class="col-md-2"><label class="form-label small fw-semibold">Tahun</label><input type="number" id="lapTahun" class="form-control bg-light border-0" min="2020" max="2100" required></div>
+              <div class="col-md-4" id="wrapperLapBidang"><label class="form-label small fw-semibold">Bidang</label><select id="lapBidang" class="form-select bg-light border-0"></select></div>
+              <div class="col-12"><label class="form-label small fw-semibold">Isi Laporan</label><textarea id="lapIsi" class="form-control bg-light border-0" rows="6" required placeholder="Tulis laporan kegiatan bidang bulan ini: kegiatan terlaksana, hasil, hambatan, rencana berikutnya..."></textarea></div>
+              <div class="col-12"><button type="submit" id="btnSimpanLaporan" class="btn btn-success rounded-pill px-4 fw-semibold">Simpan Laporan</button></div>
+            </div>
+          </form>
+        </div>
+        <div class="card card-custom p-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="fw-bold mb-0">Daftar Laporan Bulanan</h5>
+            <div class="d-flex gap-2 flex-wrap">
+              <select id="filterLapBulan" class="form-select form-select-sm" style="width:auto" onchange="muatLaporanBulanan()"></select>
+              <input type="number" id="filterLapTahun" class="form-control form-control-sm" style="width:100px" placeholder="Tahun" onchange="muatLaporanBulanan()">
+              <select id="filterLapBidang" class="form-select form-select-sm" style="width:auto" onchange="muatLaporanBulanan()"></select>
+            </div>
+          </div>
+          <div id="daftarLaporanBulanan"><p class="text-muted small">Memuat...</p></div>
+        </div>
+      </div>
+
+      <!-- TAB: LAPORAN KEGIATAN DESA -->
+      <div id="viewDesa" style="display: none;">
+        <div class="card card-custom p-4 mb-4">
+          <h5 class="fw-bold mb-2"><i class="bi bi-house-heart-fill text-success me-2"></i>Laporan Kegiatan Desa (Template)</h5>
+          <p class="small text-muted">Semua desa memakai template yang sama. Unduh template, isi di Excel/Google Sheets, simpan sebagai CSV, lalu input kembali di sini — sistem membaca baris kegiatannya otomatis dan menampilkan pratinjau sebelum disimpan.</p>
+          <div class="row g-3 align-items-end">
+            <div class="col-md-3"><label class="form-label small fw-semibold">Bulan Laporan</label><select id="desaBulan" class="form-select bg-light border-0"></select></div>
+            <div class="col-md-2"><label class="form-label small fw-semibold">Tahun</label><input type="number" id="desaTahun" class="form-control bg-light border-0" min="2020" max="2100"></div>
+            <div class="col-md-3" id="wrapperDesaNama"><label class="form-label small fw-semibold">Nama Desa</label><input type="text" id="desaNama" class="form-control bg-light border-0" placeholder="Nama desa"></div>
+            <div class="col-md-4 d-flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-outline-success rounded-pill px-3 fw-semibold" onclick="unduhTemplateDesa()"><i class="bi bi-download me-1"></i>Unduh Template</button>
+              <label class="btn btn-success rounded-pill px-3 fw-semibold mb-0"><i class="bi bi-upload me-1"></i>Input Template<input type="file" id="fileTemplateDesa" accept=".csv,text/csv" class="d-none" onchange="handleTemplateDesa(event)"></label>
+            </div>
+          </div>
+          <div id="pratinjauDesa" class="mt-4"></div>
+        </div>
+        <div class="card card-custom p-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="fw-bold mb-0">Daftar Laporan Kegiatan Desa</h5>
+            <div class="d-flex gap-2 flex-wrap">
+              <select id="filterDesaBulan" class="form-select form-select-sm" style="width:auto" onchange="muatLaporanDesa()"></select>
+              <input type="number" id="filterDesaTahun" class="form-control form-control-sm" style="width:100px" placeholder="Tahun" onchange="muatLaporanDesa()">
+              <input type="text" id="filterDesaNama" class="form-control form-control-sm" style="width:160px" placeholder="Filter desa (admin)" onchange="muatLaporanDesa()">
+            </div>
+          </div>
+          <div class="table-responsive"><table class="table table-hover align-middle mb-0" style="font-size:.9rem;min-width:760px">
+            <thead class="table-light"><tr><th>Bulan</th><th>Desa</th><th>Tanggal</th><th>Kegiatan</th><th>Tempat</th><th>Peserta</th><th>Keterangan</th><th>Koordinator</th></tr></thead>
+            <tbody id="daftarLaporanDesa"><tr><td colspan="8" class="text-center text-muted py-3">Memuat...</td></tr></tbody>
+          </table></div>
+        </div>
+      </div>
+
       <div id="viewProfil" style="display: none;">
         <div class="row justify-content-center">
           <div class="col-md-8">
@@ -957,7 +1030,8 @@
             <div class="mb-3"><label class="form-label fw-semibold small">Email</label><input type="email" class="form-control bg-light border-0" id="userEmail" required></div>
             <div class="mb-3"><label class="form-label fw-semibold small">Password (Kosongkan jika tidak ingin mengubah)</label><div class="input-group"><input type="password" class="form-control bg-light border-0" id="userPassword" autocomplete="new-password"><button type="button" class="btn btn-outline-secondary border-0 bg-light" onclick="toggleLihatPassword('userPassword', this)" title="Tampilkan/sembunyikan password" aria-label="Tampilkan atau sembunyikan password"><i class="bi bi-eye"></i></button></div></div>
             <div class="mb-3"><label class="form-label fw-semibold small">No. WhatsApp</label><input type="text" class="form-control bg-light border-0" id="userNoWa" required placeholder="081234567890"></div>
-            <div class="mb-3"><label class="form-label fw-semibold small">Role</label><select class="form-select bg-light border-0" id="userRoleSelect" onchange="toggleBidangSelect()"><option value="PJ">PJ</option><option value="Admin">Admin</option></select></div>
+            <div class="mb-3"><label class="form-label fw-semibold small">Role</label><select class="form-select bg-light border-0" id="userRoleSelect" onchange="toggleBidangSelect()"><option value="PJ">PJ</option><option value="Koordinator Desa">Koordinator Desa</option><option value="Admin">Admin</option></select></div>
+            <div class="mb-3" id="wrapperDesaUser" style="display:none;"><label class="form-label fw-semibold small">Nama Desa</label><input type="text" class="form-control bg-light border-0" id="userDesa" placeholder="Contoh: Desa Mendalo"></div>
             <div class="mb-3" id="wrapperBidangUser">
               <label class="form-label fw-semibold small">Bidang</label>
               <select class="form-select bg-light border-0" id="userBidang">
@@ -1090,7 +1164,8 @@
       'getJadwalPengingatEmail',
       'buatJadwalPengingatEmail',
       'batalkanJadwalPengingatEmail',
-      'kirimJadwalPengingatEmailSekarang'
+      'kirimJadwalPengingatEmailSekarang',
+      'saveLaporanBulanan', 'getLaporanBulanan', 'saveLaporanDesa', 'getLaporanDesa'
       ];
       function buatRunner(sukses, gagal) {
         var runner = {
@@ -1660,7 +1735,10 @@
       const email = document.getElementById('regEmail').value;
       const password = document.getElementById('regPassword').value;
       const noWa = document.getElementById('regNoWa').value;
-      const bidang = document.getElementById('regBidang').value;
+      const role = document.getElementById('regRole').value;
+      const desa = document.getElementById('regDesa').value.trim();
+      const bidang = role === 'Koordinator Desa' ? '-' : document.getElementById('regBidang').value;
+      if (role === 'Koordinator Desa' && !desa) { alert('Nama desa wajib diisi.'); return; }
 
       document.getElementById('btnRegister').disabled = true;
       google.script.run.withSuccessHandler(function(res) {
@@ -1671,7 +1749,7 @@
             `Halo Admin PPG Jambi Kota 1,\n\n` +
             `Saya telah mendaftar akun PJ baru di sistem Tracking Proker:\n` +
             `📧 Email: ${email}\n` +
-            `📂 Bidang: ${bidang}\n` +
+            `📂 ${role === 'Koordinator Desa' ? 'Desa: ' + desa : 'Bidang: ' + bidang}\n` +
             `📱 No WA: ${noWa}\n\n` +
             `Mohon bantuannya untuk persetujuan (Approval) akun saya. Terima kasih!`
           );
@@ -1699,7 +1777,7 @@
         regAlert.className = 'alert alert-danger py-2 small';
         regAlert.textContent = err.message;
         regAlert.classList.remove('d-none');
-      }).registerUser({ email, password, noWa, bidang });
+      }).registerUser({ email, password, noWa, bidang, role, desa });
     }
 
     function handleLogin(e) {
@@ -1763,7 +1841,7 @@
       document.getElementById('app-container').style.display = 'block';
 
       document.getElementById('userBadgeName').textContent = currentUser.email;
-      document.getElementById('userBadgeRole').textContent = `${currentUser.role} (${currentUser.bidang})`;
+      document.getElementById('userBadgeRole').textContent = currentUser.role === 'Koordinator Desa' ? `${currentUser.role} (${currentUser.desa || '-'})` : `${currentUser.role} (${currentUser.bidang})`;
       
       // Update avatar foto di sidebar
       updateAvatarDisplay(currentUser.foto);
@@ -1802,9 +1880,11 @@
         selectBidang.innerHTML = optHtml;
       }
 
+      document.getElementById('navLaporan').style.display = currentUser.role === 'Koordinator Desa' ? 'none' : 'flex';
+      document.getElementById('navDesa').style.display = currentUser.role === 'PJ' ? 'none' : 'flex';
       // Muat data profil diri agar foto terbaru sinkron
       muatDataDiri(currentUser.email);
-      switchTab('proker');
+      switchTab(currentUser.role === 'Koordinator Desa' ? 'desa' : 'proker');
     }
 
     function updateAvatarDisplay(fotoUrl) {
@@ -1818,11 +1898,11 @@
     }
 
     function switchTab(tabName) {
-      ['viewProker', 'viewChart', 'viewStruktur', 'viewProposal', 'viewProfil', 'viewUsers'].forEach(id => {
+      ['viewProker', 'viewChart', 'viewStruktur', 'viewProposal', 'viewProfil', 'viewUsers', 'viewLaporan', 'viewDesa'].forEach(id => {
         const el = document.getElementById(id);
         if(el) el.style.display = 'none';
       });
-      ['navProker', 'navChart', 'navStruktur', 'navProposal', 'navProfil', 'navUsers'].forEach(id => {
+      ['navProker', 'navChart', 'navStruktur', 'navProposal', 'navProfil', 'navUsers', 'navLaporan', 'navDesa'].forEach(id => {
         const el = document.getElementById(id);
         if(el) el.classList.remove('active');
       });
@@ -1848,6 +1928,14 @@
         document.getElementById('navProfil').classList.add('active');
         document.getElementById('viewProfil').style.display = 'block';
         muatDataDiri(currentUser.email);
+      } else if (tabName === 'laporan') {
+        document.getElementById('navLaporan').classList.add('active');
+        document.getElementById('viewLaporan').style.display = 'block';
+        siapkanFormLaporan(); muatLaporanBulanan();
+      } else if (tabName === 'desa') {
+        document.getElementById('navDesa').classList.add('active');
+        document.getElementById('viewDesa').style.display = 'block';
+        siapkanFormDesa(); muatLaporanDesa();
       } else if (tabName === 'users') {
         document.getElementById('navUsers').classList.add('active');
         document.getElementById('viewUsers').style.display = 'block';
@@ -2789,7 +2877,7 @@
               <td class="fw-bold">${escapeHtml(item.email)}</td>
               <td><code>${escapeHtml(item.noWa) || '-'}</code></td>
               <td>${escapeHtml(item.role)}</td>
-              <td>${escapeHtml(item.bidang)}</td>
+              <td>${escapeHtml(item.role === 'Koordinator Desa' ? ('Desa: ' + (item.desa || '-')) : item.bidang)}</td>
               <td>${statusBadge}</td>
               <td class="text-end pe-3">
                 ${approvalBtn}
@@ -2812,12 +2900,14 @@
     function openModalTambahUser() {
       document.getElementById('userForm').reset();
       document.getElementById('userRowIndex').value = '';
+      toggleBidangSelect();
       userModal.show();
     }
 
     function toggleBidangSelect() {
-      document.getElementById('wrapperBidangUser').style.display =
-        document.getElementById('userRoleSelect').value === 'Admin' ? 'none' : 'block';
+      const role = document.getElementById('userRoleSelect').value;
+      document.getElementById('wrapperBidangUser').style.display = role === 'PJ' ? 'block' : 'none';
+      document.getElementById('wrapperDesaUser').style.display = role === 'Koordinator Desa' ? 'block' : 'none';
     }
 
     function handleUserSubmit(e) {
@@ -2829,7 +2919,8 @@
         password: document.getElementById('userPassword').value,
         noWa: document.getElementById('userNoWa').value,
         role: role,
-        bidang: role === 'Admin' ? 'All' : document.getElementById('userBidang').value
+        bidang: role === 'Admin' ? 'All' : document.getElementById('userBidang').value,
+        desa: document.getElementById('userDesa').value
       };
       google.script.run.withSuccessHandler(() => {
         userModal.hide();
@@ -2844,6 +2935,158 @@
           .withFailureHandler(err => handleBackendError(err))
           .deleteUserAccount(akun.rowIndex, authToken, akun.email);
       }
+    }
+
+
+    // --- LAPORAN BULANAN BIDANG & LAPORAN DESA ---
+    const NAMA_BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    let barisTemplateDesa = [];
+    function opsiBulanHtml(semua) {
+      return (semua ? '<option value="">Semua Bulan</option>' : '') +
+        NAMA_BULAN.map((b, i) => `<option value="${i + 1}">${b}</option>`).join('');
+    }
+    function toggleRegRole() {
+      const kd = document.getElementById('regRole').value === 'Koordinator Desa';
+      document.getElementById('wrapperRegDesa').style.display = kd ? 'block' : 'none';
+      document.getElementById('wrapperRegBidang').style.display = kd ? 'none' : 'block';
+      document.getElementById('regBidang').required = !kd;
+    }
+    function siapkanFormLaporan() {
+      const kini = new Date();
+      document.getElementById('lapBulan').innerHTML = opsiBulanHtml(false);
+      document.getElementById('lapBulan').value = kini.getMonth() + 1;
+      document.getElementById('lapTahun').value = kini.getFullYear();
+      document.getElementById('filterLapBulan').innerHTML = opsiBulanHtml(true);
+      const bidangHtml = listBidangOrg.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      document.getElementById('lapBidang').innerHTML = bidangHtml;
+      document.getElementById('filterLapBidang').innerHTML = '<option value="">Semua Bidang</option>' + bidangHtml;
+      const admin = currentUser.role === 'Admin';
+      document.getElementById('wrapperLapBidang').style.display = admin ? 'block' : 'none';
+      document.getElementById('filterLapBidang').style.display = admin ? 'block' : 'none';
+      if (!admin) document.getElementById('lapBidang').value = currentUser.bidang;
+    }
+    function handleLaporanBulanan(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSimpanLaporan'); btn.disabled = true;
+      google.script.run.withSuccessHandler(res => {
+        btn.disabled = false; alert(res.message);
+        document.getElementById('lapIsi').value = ''; muatLaporanBulanan();
+      }).withFailureHandler(err => { btn.disabled = false; handleBackendError(err); })
+        .saveLaporanBulanan({ bulan: +document.getElementById('lapBulan').value,
+          tahun: +document.getElementById('lapTahun').value,
+          bidang: document.getElementById('lapBidang').value,
+          isi: document.getElementById('lapIsi').value }, authToken);
+    }
+    function muatLaporanBulanan() {
+      const el = document.getElementById('daftarLaporanBulanan');
+      el.innerHTML = '<p class="text-muted small">Memuat...</p>';
+      google.script.run.withSuccessHandler(rows => {
+        if (!rows || !rows.length) { el.innerHTML = '<p class="text-muted small">Belum ada laporan pada filter ini.</p>'; return; }
+        el.innerHTML = rows.map(r => `<div class="border rounded-4 p-3 mb-3">
+          <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+            <span class="badge bg-success">${escapeHtml(r.bidang)}</span>
+            <span class="fw-bold small">${NAMA_BULAN[r.bulan - 1] || r.bulan} ${r.tahun}</span></div>
+          <div style="white-space:pre-wrap" class="small">${escapeHtml(r.isi)}</div>
+          <div class="text-muted mt-2" style="font-size:.75rem">Diinput oleh ${escapeHtml(r.nama || r.email)}</div></div>`).join('');
+      }).withFailureHandler(err => { el.innerHTML = '<p class="text-danger small">' + escapeHtml(err.message) + '</p>'; })
+        .getLaporanBulanan(authToken, { bulan: document.getElementById('filterLapBulan').value,
+          tahun: document.getElementById('filterLapTahun').value,
+          bidang: document.getElementById('filterLapBidang').value });
+    }
+    function siapkanFormDesa() {
+      const kini = new Date();
+      document.getElementById('desaBulan').innerHTML = opsiBulanHtml(false);
+      document.getElementById('desaBulan').value = kini.getMonth() + 1;
+      document.getElementById('desaTahun').value = kini.getFullYear();
+      document.getElementById('filterDesaBulan').innerHTML = opsiBulanHtml(true);
+      const kd = currentUser.role === 'Koordinator Desa';
+      document.getElementById('desaNama').value = kd ? (currentUser.desa || '') : '';
+      document.getElementById('desaNama').readOnly = kd;
+      document.getElementById('filterDesaNama').style.display = kd ? 'none' : 'block';
+    }
+    function unduhTemplateDesa() {
+      const isi = 'Tanggal,Nama Kegiatan,Tempat,Peserta,Keterangan\n' +
+        '2027-01-05,Pengajian Rutin,Masjid Al-Ikhlas,45,Berjalan lancar\n' +
+        '2027-01-12,Kerja Bakti,Balai Desa,30,\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + isi], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'template-laporan-kegiatan-desa.csv'; a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function parseCsvTemplate(teks) {
+      const bersih = String(teks || '').replace(/^\ufeff/, '');
+      const baris = []; let sel = '', row = [], dalamKutip = false;
+      const pemisah = (bersih.split('\n')[0] || '').includes(';') ? ';' : ',';
+      for (let i = 0; i < bersih.length; i++) {
+        const c = bersih[i];
+        if (dalamKutip) {
+          if (c === '"' && bersih[i + 1] === '"') { sel += '"'; i++; }
+          else if (c === '"') dalamKutip = false; else sel += c;
+        } else if (c === '"') dalamKutip = true;
+        else if (c === pemisah) { row.push(sel.trim()); sel = ''; }
+        else if (c === '\n') { row.push(sel.trim()); sel = ''; baris.push(row); row = []; }
+        else if (c !== '\r') sel += c;
+      }
+      if (sel !== '' || row.length) { row.push(sel.trim()); baris.push(row); }
+      const data = baris.filter(r => r.some(v => v !== ''));
+      if (!data.length) return [];
+      const header = data[0].map(h => h.toLowerCase());
+      const idx = nama => header.findIndex(h => h.includes(nama));
+      const iTgl = idx('tanggal'), iNama = idx('kegiatan'), iTmp = idx('tempat'),
+            iPes = idx('peserta'), iKet = idx('keterangan');
+      const mulai = iNama >= 0 ? 1 : 0;
+      return data.slice(mulai).map(r => ({
+        tanggal: iTgl >= 0 ? (r[iTgl] || '') : (r[0] || ''),
+        namaKegiatan: iNama >= 0 ? (r[iNama] || '') : (r[1] || ''),
+        tempat: iTmp >= 0 ? (r[iTmp] || '') : (r[2] || ''),
+        peserta: iPes >= 0 ? (r[iPes] || '') : (r[3] || ''),
+        keterangan: iKet >= 0 ? (r[iKet] || '') : (r[4] || '')
+      })).filter(r => r.namaKegiatan !== '');
+    }
+    function handleTemplateDesa(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        barisTemplateDesa = parseCsvTemplate(reader.result);
+        const el = document.getElementById('pratinjauDesa');
+        if (!barisTemplateDesa.length) {
+          el.innerHTML = '<div class="alert alert-warning small">Tidak ada baris kegiatan terbaca. Pastikan memakai template dan kolom Nama Kegiatan terisi.</div>';
+          return;
+        }
+        el.innerHTML = `<h6 class="fw-bold">Pratinjau ${barisTemplateDesa.length} kegiatan terbaca — periksa sebelum simpan</h6>
+          <div class="table-responsive"><table class="table table-sm table-bordered align-middle" style="font-size:.85rem">
+          <thead class="table-light"><tr><th>Tanggal</th><th>Kegiatan</th><th>Tempat</th><th>Peserta</th><th>Keterangan</th></tr></thead>
+          <tbody>${barisTemplateDesa.map(r => `<tr><td>${escapeHtml(r.tanggal)}</td><td>${escapeHtml(r.namaKegiatan)}</td><td>${escapeHtml(r.tempat)}</td><td>${escapeHtml(r.peserta)}</td><td>${escapeHtml(r.keterangan)}</td></tr>`).join('')}</tbody></table></div>
+          <button type="button" id="btnSimpanDesa" class="btn btn-success rounded-pill px-4 fw-semibold" onclick="simpanLaporanDesa()">Simpan ${barisTemplateDesa.length} Kegiatan</button>`;
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+    function simpanLaporanDesa() {
+      const btn = document.getElementById('btnSimpanDesa'); if (btn) btn.disabled = true;
+      google.script.run.withSuccessHandler(res => {
+        alert(res.message); barisTemplateDesa = [];
+        document.getElementById('pratinjauDesa').innerHTML = ''; muatLaporanDesa();
+      }).withFailureHandler(err => { if (btn) btn.disabled = false; handleBackendError(err); })
+        .saveLaporanDesa({ bulan: +document.getElementById('desaBulan').value,
+          tahun: +document.getElementById('desaTahun').value,
+          desa: document.getElementById('desaNama').value.trim(),
+          rows: barisTemplateDesa }, authToken);
+    }
+    function muatLaporanDesa() {
+      const tbody = document.getElementById('daftarLaporanDesa');
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Memuat...</td></tr>';
+      google.script.run.withSuccessHandler(rows => {
+        if (!rows || !rows.length) { tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Belum ada laporan desa pada filter ini.</td></tr>'; return; }
+        tbody.innerHTML = rows.map(r => `<tr><td>${NAMA_BULAN[r.bulan - 1] || r.bulan} ${r.tahun}</td>
+          <td class="fw-semibold">${escapeHtml(r.desa)}</td><td>${escapeHtml(r.tanggal)}</td>
+          <td>${escapeHtml(r.namaKegiatan)}</td><td>${escapeHtml(r.tempat)}</td>
+          <td>${escapeHtml(r.peserta)}</td><td>${escapeHtml(r.keterangan)}</td>
+          <td>${escapeHtml(r.koordinator)}</td></tr>`).join('');
+      }).withFailureHandler(err => { tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">' + escapeHtml(err.message) + '</td></tr>'; })
+        .getLaporanDesa(authToken, { bulan: document.getElementById('filterDesaBulan').value,
+          tahun: document.getElementById('filterDesaTahun').value,
+          desa: document.getElementById('filterDesaNama').value.trim() });
     }
 
     function escapeHtml(str) {
